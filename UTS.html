@@ -1,0 +1,1060 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KlinikOnline — Sistem Kesehatan Komunitas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ===================== RESET & ROOT ===================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6fa;--surface:#fff;--border:#e8e9ed;
+  --text:#1a1d23;--muted:#6b7280;--hint:#9ca3af;
+  --teal:#1D9E75;--tl:#E1F5EE;--td:#0F6E56;
+  --blue:#378ADD;--bl:#E6F1FB;--bd:#185FA5;
+  --red:#E24B4a;--rl:#FCEBEB;--rd:#A32D2D;
+  --amber:#BA7517;--al:#FAEEDA;--ad:#854F0B;
+  --green:#639922;--gl:#EAF3DE;--gd:#3B6D11;
+  --coral:#D85A30;--cl:#FAECE7;
+  --purple:#7F77DD;--pl:#EEEDFE;--pd:#3C3489;
+  --r:10px;--rs:6px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar{width:225px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100}
+.sb-logo{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-icon{width:36px;height:36px;border-radius:var(--rs);background:var(--teal);display:flex;align-items:center;justify-content:center}
+.sb-icon i{color:#fff;font-size:18px}
+.sb-name{font-size:15px;font-weight:700}
+.sb-sub{font-size:11px;color:var(--muted)}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:700;color:var(--hint);padding:10px 10px 4px;letter-spacing:.08em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rs);font-size:13px;cursor:pointer;color:var(--muted);margin-bottom:2px;transition:all .12s;user-select:none}
+.ni:hover{background:var(--bg);color:var(--text)}
+.ni.active{background:var(--tl);color:var(--td);font-weight:600}
+.ni i{font-size:17px;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}
+.sb-foot{padding:10px 8px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);cursor:pointer}
+.user-row:hover{background:var(--bg)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--tl);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--td);flex-shrink:0}
+
+/* ===================== MAIN ===================== */
+.main{flex:1;margin-left:225px;display:flex;flex-direction:column;min-width:0;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 22px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:50}
+.tb-title{font-size:15px;font-weight:700;flex:1}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:6px 12px;width:210px}
+.sbox input{background:none;border:none;outline:none;font-size:13px;color:var(--text);width:100%}
+
+/* ===================== BUTTONS ===================== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .12s;user-select:none}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-p:hover{background:var(--td);border-color:var(--td)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.iBtn{width:34px;height:34px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:16px;position:relative}
+.iBtn:hover{background:var(--bg);color:var(--text)}
+.nbdg{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* ===================== CONTENT ===================== */
+.content{padding:20px 24px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* ===================== CARDS ===================== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700}
+.card-link{font-size:12px;color:var(--teal);cursor:pointer}
+
+/* ===================== STATS ===================== */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:all .2s;cursor:default}
+.sc:hover{transform:translateY(-2px);box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.sc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sc-lbl{font-size:12px;color:var(--muted)}
+.sc-ico{width:32px;height:32px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:16px}
+.sc-val{font-size:26px;font-weight:700;margin-bottom:2px}
+.sc-note{font-size:11px}
+.t-up{color:var(--green)}.t-dn{color:var(--red)}.t-tl{color:var(--teal)}
+
+/* ===================== PILLS ===================== */
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px}
+.p-tl{background:var(--tl);color:var(--td)}.p-bl{background:var(--bl);color:var(--bd)}
+.p-rd{background:var(--rl);color:var(--rd)}.p-am{background:var(--al);color:var(--ad)}
+.p-gn{background:var(--gl);color:var(--gd)}.p-pu{background:var(--pl);color:var(--pd)}
+
+/* ===================== QUEUE ===================== */
+.qlist{display:flex;flex-direction:column;gap:7px}
+.qi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:background .12s}
+.qi:hover{background:var(--bg)}
+.qn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.qi-info{flex:1;min-width:0}
+.qi-name{font-size:13px;font-weight:600}
+.qi-dtl{font-size:11px;color:var(--muted);margin-top:1px}
+.qi-time{font-size:11px;color:var(--hint)}
+
+/* ===================== GRIDS ===================== */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gmain{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}
+.cstack{display:flex;flex-direction:column;gap:14px}
+
+/* ===================== ACTIVITY ===================== */
+.alist{display:flex;flex-direction:column}
+.ai{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ai:last-child{border-bottom:none}
+.adot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.atxt{font-size:12px;line-height:1.5}
+.atime{font-size:11px;color:var(--hint);margin-top:2px}
+
+/* ===================== FORM INPUTS ===================== */
+.flabel{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.fmb{margin-bottom:10px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select,input[type=text],textarea{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);font-size:13px;color:var(--text);outline:none;font-family:inherit;transition:border-color .12s}
+select:focus,input[type=text]:focus,textarea:focus{border-color:var(--teal)}
+
+/* ===================== MODALS ===================== */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.mbox{background:var(--surface);border-radius:var(--r);width:480px;max-width:96vw;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.mbox-lg{width:560px}
+.mhdr{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-size:15px;font-weight:700}
+.mclose{cursor:pointer;color:var(--muted);font-size:18px}
+.mbody{padding:18px 20px;max-height:70vh;overflow-y:auto}
+.mftr{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* ===================== CHART TABS ===================== */
+.ctabs{display:flex;gap:4px}
+.ctab{padding:4px 11px;border-radius:99px;font-size:11px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.ctab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* ===================== KANBAN ===================== */
+.kb-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kb-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;min-height:380px;transition:background .15s,border-color .15s}
+.kb-col.drag-over{background:var(--tl);border-color:var(--teal)}
+.kb-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.kb-title{font-size:14px;font-weight:700}
+.kcard{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:12px 13px;margin-bottom:8px;cursor:grab;transition:box-shadow .15s,transform .15s;position:relative}
+.kcard:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-2px)}
+.kcard.dragging{opacity:.4;cursor:grabbing}
+.k-badge{position:absolute;top:10px;right:10px}
+.k-num{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.k-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.k-dtl{font-size:12px;color:var(--muted);margin-bottom:8px}
+.k-ftr{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)}
+.k-time{font-size:11px;color:var(--hint);display:flex;align-items:center;gap:4px}
+
+/* ===================== CHAT ===================== */
+.konsul-wrap{display:grid;grid-template-columns:290px 1fr;height:calc(100vh - 110px);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.dp{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.dp-hdr{padding:13px 14px;border-bottom:1px solid var(--border)}
+.dp-title{font-size:13px;font-weight:700;margin-bottom:9px}
+.sc-filter{display:flex;gap:5px;flex-wrap:wrap}
+.schip{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--border);cursor:pointer;color:var(--muted);background:var(--surface)}
+.schip:hover{border-color:var(--teal);color:var(--teal)}
+.schip.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dsrch{display:flex;align-items:center;gap:6px;margin:9px 14px 0;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs)}
+.dsrch input{background:none;border:none;outline:none;font-size:13px;color:var(--text);width:100%}
+.dlist{flex:1;overflow-y:auto}
+.dcard{display:flex;gap:10px;padding:11px 14px;cursor:pointer;border-left:3px solid transparent;transition:background .1s}
+.dcard:hover{background:var(--bg)}
+.dcard.sel{background:var(--tl);border-left-color:var(--teal)}
+.dav{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.dname{font-size:13px;font-weight:600}
+.dspec{font-size:11px;color:var(--muted);margin:1px 0}
+.dmeta{display:flex;align-items:center;gap:6px;margin-top:3px}
+.drat{font-size:11px;color:var(--amber);font-weight:600}
+.odot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.xdot{width:7px;height:7px;border-radius:50%;background:var(--hint);flex-shrink:0}
+.cp{display:flex;flex-direction:column;overflow:hidden}
+.chdr{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chdr-info{flex:1}
+.chdr-name{font-size:14px;font-weight:700}
+.chdr-status{font-size:11px;color:var(--muted)}
+.chdr-acts{display:flex;gap:5px}
+.cmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msys{text-align:center}
+.msys span{font-size:11px;color:var(--hint);background:var(--border);padding:3px 12px;border-radius:99px}
+.mout{display:flex;justify-content:flex-end;gap:6px;align-items:flex-end}
+.mout .bub{background:var(--teal);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 13px;max-width:65%;font-size:13px;line-height:1.5}
+.min{display:flex;gap:7px;align-items:flex-end}
+.min .bub{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 4px;padding:9px 13px;max-width:65%;font-size:13px;line-height:1.5}
+.mtime{font-size:10px;color:var(--hint);white-space:nowrap}
+.mav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.tdots{display:flex;gap:3px;padding:4px 2px}
+.tdots span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bnc 1.2s infinite}
+.tdots span:nth-child(2){animation-delay:.2s}
+.tdots span:nth-child(3){animation-delay:.4s}
+@keyframes bnc{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.rx{background:var(--surface);border:1px solid var(--teal);border-radius:8px;padding:10px 12px;max-width:240px}
+.rx-title{font-size:11px;color:var(--teal);font-weight:700;margin-bottom:6px}
+.rx-item{font-size:12px;padding:3px 0;border-bottom:1px solid var(--border)}
+.rx-item:last-child{border-bottom:none}
+.cinput{padding:10px 14px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.qr-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.cinput-row{display:flex;align-items:flex-end;gap:7px}
+.cbox{flex:1;display:flex;align-items:flex-end;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.cbox:focus-within{border-color:var(--teal)}
+.cbox textarea{background:none;border:none;outline:none;font-size:13px;color:var(--text);resize:none;flex:1;max-height:80px;font-family:inherit;line-height:1.5}
+.iico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:16px}
+.iico:hover{color:var(--teal)}
+.sbtn{width:38px;height:38px;border-radius:var(--rs);background:var(--teal);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sbtn:hover{background:var(--td)}
+.cempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--muted);padding:30px}
+.cempty i{font-size:52px;color:var(--border)}
+
+/* ===================== PASIEN TABLE ===================== */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sbox2{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:6px 12px;flex:1;max-width:280px}
+.sbox2 input{background:none;border:none;outline:none;font-size:13px;color:var(--text);width:100%;padding:0}
+.fsel{padding:6px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);font-size:13px;color:var(--text);outline:none}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--bg)}
+td{padding:11px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.tbftr{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--border);background:var(--bg)}
+
+/* ===================== TRIAGE ===================== */
+.triage-box{padding:10px 12px;border-radius:var(--rs);display:none;margin-bottom:10px}
+
+/* ===================== LAPORAN ===================== */
+.progress-bar{height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:99px}
+
+/* ===================== NOTIF PANEL ===================== */
+.notif-panel{position:fixed;top:0;right:-340px;height:100vh;width:320px;background:var(--surface);border-left:1px solid var(--border);z-index:200;display:flex;flex-direction:column;transition:right .28s cubic-bezier(.4,0,.2,1);box-shadow:-4px 0 24px rgba(0,0,0,.1)}
+.notif-panel.open{right:0}
+.notif-ov{display:none;position:fixed;inset:0;z-index:199}
+.notif-ov.show{display:block}
+.ni2{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.ni2:hover{background:var(--bg)}
+.ni2.unread{background:var(--tl)}
+.ni2-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ni2-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:5px}
+
+/* ===================== BOOKING SLOTS ===================== */
+.slot{padding:7px;border:1px solid var(--border);border-radius:var(--rs);text-align:center;font-size:12px;cursor:pointer;background:var(--surface)}
+.slot:hover{border-color:var(--teal);color:var(--teal)}
+.slot.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.slot.taken{background:var(--bg);color:var(--hint);cursor:not-allowed;text-decoration:line-through}
+
+/* ===================== EXPORT DROPDOWN ===================== */
+.exp-wrap{position:relative}
+.exp-menu{display:none;position:absolute;top:40px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);min-width:160px;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.exp-item{padding:8px 14px;font-size:13px;cursor:pointer}
+.exp-item:hover{background:var(--bg)}
+
+/* ===================== TOAST ===================== */
+.tw{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:13px;min-width:260px;animation:su .25s ease}
+@keyframes su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===================== DARK MODE ===================== */
+[data-theme=dark]{
+  --bg:#0f1117;--surface:#1a1d26;--border:#2a2d38;
+  --text:#e8eaf0;--muted:#8b90a0;--hint:#555a6e;
+  --tl:#0d3326;--td:#5dcaa5;--bl:#0d2040;--bd:#85b7eb;
+  --rl:#2d1010;--rd:#f09595;--al:#2d1f06;--ad:#fac775;
+  --gl:#152206;--gd:#97c459;--cl:#2d1408;--pl:#1a1840;--pd:#afa9ec;
+}
+.dm-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;border:1px solid var(--border);margin-bottom:4px}
+.dm-row:hover{background:var(--bg)}
+.tt{width:34px;height:18px;border-radius:99px;background:var(--border);position:relative;flex-shrink:0;transition:background .2s}
+.tt.on{background:var(--teal)}
+.tth{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:transform .2s}
+.tt.on .tth{transform:translateX(16px)}
+</style>
+</head>
+<body>
+
+<!-- NOTIF OVERLAY & PANEL -->
+<div class="notif-ov" id="nOv" onclick="closeNotif()"></div>
+<div class="notif-panel" id="nPanel">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:14px;font-weight:700">Notifikasi</span>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="font-size:12px;color:var(--teal);cursor:pointer" onclick="markAllRead()">Tandai dibaca</span>
+      <span class="mclose" onclick="closeNotif()"><i class="ti ti-x"></i></span>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto" id="nList"></div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-icon"><i class="ti ti-stethoscope"></i></div>
+    <div><div class="sb-name">KlinikOnline</div><div class="sb-sub">Kesehatan Komunitas</div></div>
+  </div>
+  <div class="nav">
+    <div class="nav-sec">Utama</div>
+    <div class="ni active" onclick="goPage(this,'dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="ni" onclick="goPage(this,'antrian')"><i class="ti ti-list-numbers"></i> Antrian <span class="nbadge" id="b-antrian">5</span></div>
+    <div class="ni" onclick="goPage(this,'konsultasi')"><i class="ti ti-messages"></i> Konsultasi <span class="nbadge">2</span></div>
+    <div class="ni" onclick="goPage(this,'pasien')"><i class="ti ti-users"></i> Data Pasien</div>
+    <div class="nav-sec" style="margin-top:6px">Medis</div>
+    <div class="ni" onclick="goPage(this,'triage')"><i class="ti ti-report-medical"></i> Triage AI</div>
+    <div class="ni" onclick="goPage(this,'rekam')"><i class="ti ti-file-medical"></i> Rekam Medis</div>
+    <div class="ni" onclick="goPage(this,'dokter')"><i class="ti ti-user-heart"></i> Dokter Online</div>
+    <div class="nav-sec" style="margin-top:6px">Lainnya</div>
+    <div class="ni" onclick="goPage(this,'laporan')"><i class="ti ti-chart-bar"></i> Laporan & Analitik</div>
+    <div class="ni" onclick="goPage(this,'forum')"><i class="ti ti-message-circle-2"></i> Forum Kesehatan</div>
+  </div>
+  <div class="sb-foot">
+    <div class="dm-row" onclick="toggleDark()">
+      <div class="tt" id="dmt"><div class="tth"></div></div>
+      <span style="font-size:12px;color:var(--muted)" id="dmlbl">Mode Gelap</span>
+      <i class="ti ti-moon" style="margin-left:auto;font-size:14px;color:var(--muted)" id="dmico"></i>
+    </div>
+    <div class="user-row">
+      <div class="av">DR</div>
+      <div><div style="font-size:13px;font-weight:600">dr. Rizky</div><div style="font-size:11px;color:var(--muted)">Dokter Umum</div></div>
+      <i class="ti ti-dots-vertical" style="margin-left:auto;color:var(--hint);font-size:15px"></i>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="pageTitle">Dashboard</span>
+    <div class="sbox"><i class="ti ti-search" style="color:var(--hint);font-size:15px"></i><input type="text" placeholder="Cari pasien, rekam medis..."></div>
+    <div class="iBtn" onclick="toggleNotif()"><i class="ti ti-bell"></i><div class="nbdg" id="nBadge">4</div></div>
+    <div class="exp-wrap">
+      <button class="btn" id="expBtn" onclick="toggleExp()"><i class="ti ti-download"></i> Export</button>
+      <div class="exp-menu" id="expMenu">
+        <div style="padding:5px 4px">
+          <div class="exp-item" onclick="exportCSV()"><i class="ti ti-file-spreadsheet" style="margin-right:8px;color:var(--green)"></i>Export CSV</div>
+          <div class="exp-item" onclick="exportPDF()"><i class="ti ti-file-type-pdf" style="margin-right:8px;color:var(--red)"></i>Export PDF</div>
+          <div class="exp-item" onclick="window.print()"><i class="ti ti-printer" style="margin-right:8px;color:var(--blue)"></i>Cetak</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-p" onclick="openFormPasien(null)"><i class="ti ti-plus"></i> Pasien Baru</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════════════ PAGE 1: DASHBOARD ════════════════ -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Antrian Hari Ini</span><div class="sc-ico" style="background:var(--tl)"><i class="ti ti-list-numbers" style="color:var(--teal)"></i></div></div><div class="sc-val">24</div><div class="sc-note t-up">↑ 12% dari kemarin</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Triage Darurat</span><div class="sc-ico" style="background:var(--rl)"><i class="ti ti-alert-triangle" style="color:var(--red)"></i></div></div><div class="sc-val" style="color:var(--red)">3</div><div class="sc-note t-dn">Perlu tindakan segera</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Dokter Online</span><div class="sc-ico" style="background:var(--gl)"><i class="ti ti-user-heart" style="color:var(--green)"></i></div></div><div class="sc-val" style="color:var(--green)">7</div><div class="sc-note">dari 12 terdaftar</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Konsultasi Selesai</span><div class="sc-ico" style="background:var(--bl)"><i class="ti ti-check" style="color:var(--blue)"></i></div></div><div class="sc-val">18</div><div class="sc-note t-tl">94% kepuasan</div></div>
+      </div>
+      <div class="gmain">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Kunjungan 7 Hari Terakhir</span>
+            <div class="ctabs">
+              <div class="ctab active" onclick="swDash(this,'bar')">Bar</div>
+              <div class="ctab" onclick="swDash(this,'line')">Line</div>
+            </div>
+          </div>
+          <div style="position:relative;height:190px"><canvas id="cK"></canvas></div>
+        </div>
+        <div class="cstack">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Sebaran Spesialisasi</span></div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="position:relative;height:110px;width:110px;flex-shrink:0"><canvas id="cS"></canvas></div>
+              <div id="cLeg" style="font-size:11px;display:flex;flex-direction:column;gap:5px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px">Jam Paling Sibuk</div>
+            <div style="position:relative;height:90px"><canvas id="cJ"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="gmain" style="margin-bottom:0">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Antrian Aktif</span><span class="card-link" onclick="goPageByName('antrian')">Lihat semua →</span></div>
+          <div class="qlist">
+            <div class="qi"><div class="qn" style="background:var(--tl);color:var(--td)">001</div><div class="qi-info"><div class="qi-name">Budi Santoso, 45th</div><div class="qi-dtl">Sakit kepala, demam tinggi</div></div><div style="text-align:right"><span class="pill p-tl">Sedang dilayani</span><div class="qi-time" style="margin-top:3px">08:12</div></div></div>
+            <div class="qi"><div class="qn" style="background:var(--bl);color:var(--bd)">002</div><div class="qi-info"><div class="qi-name">Siti Rahayu, 32th</div><div class="qi-dtl">Batuk pilek 3 hari</div></div><div style="text-align:right"><span class="pill p-bl">Menunggu</span><div class="qi-time" style="margin-top:3px">08:35</div></div></div>
+            <div class="qi" style="border-color:var(--red);background:var(--rl)"><div class="qn" style="background:var(--rl);color:var(--rd)">003</div><div class="qi-info"><div class="qi-name">Ahmad Fauzi, 67th</div><div class="qi-dtl">Nyeri dada, sesak nafas</div></div><div style="text-align:right"><span class="pill p-rd">DARURAT</span><div class="qi-time" style="margin-top:3px">08:41</div></div></div>
+            <div class="qi"><div class="qn" style="background:var(--bl);color:var(--bd)">004</div><div class="qi-info"><div class="qi-name">Dewi Kusuma, 28th</div><div class="qi-dtl">Kontrol kehamilan TM2</div></div><div style="text-align:right"><span class="pill p-bl">Menunggu</span><div class="qi-time" style="margin-top:3px">08:50</div></div></div>
+          </div>
+        </div>
+        <div class="cstack">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Alert Triage AI</span><span class="pill p-rd">3 Darurat</span></div>
+            <div style="display:flex;gap:10px;padding:10px 12px;background:var(--rl);border-radius:var(--rs);margin-bottom:8px"><i class="ti ti-alert-circle" style="color:var(--red);font-size:17px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:600;color:var(--rd)">Ahmad Fauzi — Gejala jantung</div><div style="font-size:11px;color:var(--rd)">Dirujuk IGD RSUD Sardjito</div></div></div>
+            <div style="display:flex;gap:10px;padding:10px 12px;background:var(--al);border-radius:var(--rs)"><i class="ti ti-alert-triangle" style="color:var(--amber);font-size:17px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:600;color:var(--ad)">Rina Wati — Alergi akut</div><div style="font-size:11px;color:var(--ad)">Observasi ketat diperlukan</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px">Aktivitas Terkini</div>
+            <div class="alist">
+              <div class="ai"><div class="adot" style="background:var(--teal)"></div><div><div class="atxt">Konsultasi #018 selesai — dr. Rizky</div><div class="atime">2 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--red)"></div><div><div class="atxt">Triage AI — Ahmad F. terdeteksi darurat</div><div class="atime">12 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--blue)"></div><div><div class="atxt">Rekam medis Dewi K. diperbarui</div><div class="atime">28 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--amber)"></div><div><div class="atxt">dr. Ayu bergabung sebagai dokter online</div><div class="atime">1 jam lalu</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 2: ANTRIAN ════════════════ -->
+    <div id="page-antrian" class="page">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--blue)" id="ka-tunggu">4</div><div style="font-size:11px;color:var(--muted)">Menunggu</div></div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="ka-layan">1</div><div style="font-size:11px;color:var(--muted)">Sedang Dilayani</div></div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--green)" id="ka-selesai">2</div><div style="font-size:11px;color:var(--muted)">Selesai</div></div>
+        </div>
+        <button class="btn btn-p" onclick="tambahAntrian()"><i class="ti ti-plus"></i> Tambah Antrian</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-drag-drop" style="font-size:15px"></i> Drag & drop kartu untuk ubah status antrian secara real-time</div>
+      <div class="kb-wrap" id="kb-board"></div>
+    </div>
+
+    <!-- ════════════════ PAGE 3: KONSULTASI ════════════════ -->
+    <div id="page-konsultasi" class="page">
+      <div class="konsul-wrap">
+        <div class="dp">
+          <div class="dp-hdr">
+            <div class="dp-title">Pilih Dokter Spesialis</div>
+            <div class="sc-filter">
+              <div class="schip active" onclick="fSpec(this,'semua')">Semua</div>
+              <div class="schip" onclick="fSpec(this,'umum')">Umum</div>
+              <div class="schip" onclick="fSpec(this,'anak')">Anak</div>
+              <div class="schip" onclick="fSpec(this,'kandungan')">Kandungan</div>
+              <div class="schip" onclick="fSpec(this,'jantung')">Jantung</div>
+              <div class="schip" onclick="fSpec(this,'kulit')">Kulit</div>
+            </div>
+          </div>
+          <div class="dsrch"><i class="ti ti-search" style="color:var(--hint);font-size:14px"></i><input type="text" placeholder="Cari dokter..." oninput="srchDoc(this.value)"></div>
+          <div class="dlist" id="doc-list"></div>
+        </div>
+        <div class="cp" id="chat-panel">
+          <div class="cempty" id="cempty">
+            <i class="ti ti-message-2-heart"></i>
+            <div style="font-size:15px;font-weight:700;color:var(--text)">Pilih dokter untuk konsultasi</div>
+            <div style="font-size:13px;text-align:center;max-width:280px">Konsultasi gratis dengan dokter spesialis. Semua percakapan bersifat <strong>rahasia</strong>.</div>
+          </div>
+          <div id="chat-active" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+            <div class="chdr">
+              <div class="dav" id="ch-av" style="width:36px;height:36px;font-size:12px"></div>
+              <div class="chdr-info"><div class="chdr-name" id="ch-name"></div><div class="chdr-status" id="ch-status"></div></div>
+              <div class="chdr-acts">
+                <div class="iBtn" onclick="openBook()" title="Booking jadwal"><i class="ti ti-calendar-plus"></i></div>
+                <div class="iBtn" onclick="simFile()" title="Lampiran"><i class="ti ti-paperclip"></i></div>
+                <div class="iBtn" title="Video call"><i class="ti ti-video"></i></div>
+              </div>
+            </div>
+            <div class="cmsgs" id="cmsgs"></div>
+            <div class="cinput">
+              <div class="qr-row" id="qr-row"></div>
+              <div class="cinput-row">
+                <div class="cbox">
+                  <textarea id="cinput" rows="1" placeholder="Ketik pesan..." onkeydown="hKey(event)" oninput="autoR(this)"></textarea>
+                  <div class="iico" onclick="simFile()"><i class="ti ti-paperclip"></i></div>
+                </div>
+                <button class="sbtn" onclick="sendMsg()"><i class="ti ti-send"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Booking Modal -->
+      <div class="overlay" id="bmodal">
+        <div class="mbox">
+          <div class="mhdr"><span class="mtitle">Booking Jadwal Konsultasi</span><span class="mclose" onclick="closeBook()"><i class="ti ti-x"></i></span></div>
+          <div class="mbody">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:var(--rs);margin-bottom:14px">
+              <div id="b-av" class="dav" style="width:44px;height:44px"></div>
+              <div><div style="font-size:14px;font-weight:700" id="b-name"></div><div style="font-size:12px;color:var(--muted)" id="b-spec"></div></div>
+            </div>
+            <div class="flabel" style="margin-bottom:6px">Pilih tanggal</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:13px" id="dpicker"></div>
+            <div class="flabel" style="margin-bottom:6px">Pilih jam</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:13px" id="tpicker"></div>
+            <div class="flabel" style="margin-bottom:4px">Catatan keluhan</div>
+            <textarea rows="2" placeholder="Deskripsikan keluhan..." style="resize:none"></textarea>
+          </div>
+          <div class="mftr">
+            <button class="btn" onclick="closeBook()">Batal</button>
+            <button class="btn btn-p" onclick="konfBook()"><i class="ti ti-check"></i> Konfirmasi Booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 4: DATA PASIEN ════════════════ -->
+    <div id="page-pasien" class="page">
+      <div class="stats-grid" id="ps-stats"></div>
+      <div class="toolbar">
+        <div class="sbox2"><i class="ti ti-search" style="color:var(--hint);font-size:14px"></i><input type="text" placeholder="Cari nama, no. pasien..." oninput="fpQ(this.value)"></div>
+        <select class="fsel" onchange="fpS(this.value)"><option value="">Semua Status</option><option>Aktif</option><option>Dalam antrian</option><option>Selesai</option><option>Darurat</option></select>
+        <button class="btn btn-p" onclick="openFormPasien(null)" style="margin-left:auto"><i class="ti ti-plus"></i> Tambah Pasien</button>
+      </div>
+      <div class="tcard">
+        <table>
+          <thead><tr><th>Pasien</th><th>No. Rekam</th><th>Keluhan</th><th>Dokter</th><th>Kunjungan</th><th>Status</th><th style="text-align:center">Aksi</th></tr></thead>
+          <tbody id="p-tbody"></tbody>
+        </table>
+        <div class="tbftr">
+          <span style="font-size:12px;color:var(--muted)" id="p-info"></span>
+          <div style="display:flex;gap:4px" id="p-pg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 5: TRIAGE AI ════════════════ -->
+    <div id="page-triage" class="page">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Form Analisis Gejala</span><span class="pill p-am">AI Aktif</span></div>
+          <div class="fmb"><div class="flabel">Nama pasien</div><input type="text" id="pt-name" placeholder="Masukkan nama..."></div>
+          <div class="frow fmb">
+            <div><div class="flabel">Usia</div><select id="pt-age"><option>0–12 tahun</option><option>13–17 tahun</option><option selected>18–59 tahun</option><option>60+ tahun</option></select></div>
+            <div><div class="flabel">Jenis kelamin</div><select><option>Laki-laki</option><option>Perempuan</option></select></div>
+          </div>
+          <div class="fmb"><div class="flabel">Gejala utama</div>
+            <select id="pt-symp"><option value="">— Pilih gejala utama —</option><option value="dada">Nyeri dada / sesak nafas</option><option value="kepala">Sakit kepala hebat</option><option value="demam">Demam tinggi (&gt;39°C)</option><option value="perut">Nyeri perut hebat</option><option value="ringan">Batuk / pilek ringan</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Gejala penyerta</div>
+            <select id="pt-extra"><option value="none">Tidak ada</option><option value="mual">Mual / muntah</option><option value="keringat">Keringat dingin</option><option value="pingsan">Pingsan / lemas ekstrem</option><option value="kesadaran">Gangguan kesadaran</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Riwayat penyakit</div>
+            <select id="pt-hist"><option value="none">Tidak ada</option><option value="jantung">Penyakit jantung</option><option value="dm">Diabetes</option><option value="hiper">Hipertensi</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Durasi gejala</div>
+            <select id="pt-dur"><option>Baru saja (&lt; 1 jam)</option><option>1–3 hari</option><option>Lebih dari 3 hari</option></select>
+          </div>
+          <div class="triage-box" id="triage-result"></div>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="runTriage()"><i class="ti ti-brain"></i> Analisis Triage AI</button>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Riwayat Triage Hari Ini</span></div>
+          <div class="qlist">
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Ahmad Fauzi, 67th</div><div class="qi-dtl">Nyeri dada → Rujuk IGD</div></div><span class="pill p-rd">Darurat</span></div>
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Rina Wati, 29th</div><div class="qi-dtl">Alergi akut → Observasi</div></div><span class="pill p-am">Sedang</span></div>
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Budi Santoso, 45th</div><div class="qi-dtl">Demam → Konsultasi</div></div><span class="pill p-tl">Ringan</span></div>
+          </div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="text-align:center;padding:12px;background:var(--rl);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--red)">3</div><div style="font-size:11px;color:var(--rd)">Darurat</div></div>
+            <div style="text-align:center;padding:12px;background:var(--al);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--amber)">8</div><div style="font-size:11px;color:var(--ad)">Sedang</div></div>
+            <div style="text-align:center;padding:12px;background:var(--gl);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--green)">13</div><div style="font-size:11px;color:var(--gd)">Ringan</div></div>
+          </div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6"><strong style="color:var(--text)">Cara Kerja Triage AI:</strong><br>Sistem menganalisis kombinasi gejala, usia, riwayat penyakit, dan durasi untuk menentukan tingkat kegawatan dan memberikan rekomendasi tindakan yang tepat.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 6: LAPORAN ════════════════ -->
+    <div id="page-laporan" class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div><div style="font-size:16px;font-weight:700">Laporan & Analitik</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Periode: Mei 2026</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="exportCSV()"><i class="ti ti-file-spreadsheet" style="color:var(--green)"></i> Export CSV</button>
+          <button class="btn" onclick="exportPDF()"><i class="ti ti-file-type-pdf" style="color:var(--red)"></i> Export PDF</button>
+          <button class="btn" onclick="window.print()"><i class="ti ti-printer" style="color:var(--blue)"></i> Cetak</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:16px">
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Total Kunjungan</span><div class="sc-ico" style="background:var(--tl)"><i class="ti ti-users" style="color:var(--teal)"></i></div></div><div class="sc-val">342</div><div class="sc-note t-up">↑ 18% vs bulan lalu</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Pasien Baru</span><div class="sc-ico" style="background:var(--bl)"><i class="ti ti-user-plus" style="color:var(--blue)"></i></div></div><div class="sc-val">87</div><div class="sc-note t-up">↑ 9% vs bulan lalu</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Donasi Diterima</span><div class="sc-ico" style="background:var(--gl)"><i class="ti ti-cash" style="color:var(--green)"></i></div></div><div class="sc-val">Rp 4,2jt</div><div class="sc-note t-up">↑ 24%</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Kepuasan Pasien</span><div class="sc-ico" style="background:var(--al)"><i class="ti ti-star" style="color:var(--amber)"></i></div></div><div class="sc-val">96%</div><div class="sc-note t-tl">★ 4.8 / 5.0</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Tren Kunjungan Bulanan</span>
+            <div class="ctabs">
+              <div class="ctab active" onclick="swLap(this,'bar')">Bar</div>
+              <div class="ctab" onclick="swLap(this,'line')">Line</div>
+              <div class="ctab" onclick="swLap(this,'area')">Area</div>
+            </div>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="cLap"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">10 Penyakit Terbanyak</span></div>
+          <div style="position:relative;height:210px"><canvas id="cPeny"></canvas></div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Top Dokter Bulan Ini</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px">LM</div><div style="flex:1;font-size:12px;font-weight:600">dr. Lestari M.</div><span style="font-size:12px;color:var(--teal);font-weight:700">68 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--bl);color:var(--bd)">RK</div><div style="flex:1;font-size:12px;font-weight:600">dr. Rizky K.</div><span style="font-size:12px;color:var(--teal);font-weight:700">54 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--gl);color:var(--gd)">AP</div><div style="flex:1;font-size:12px;font-weight:600">dr. Ayu P.</div><span style="font-size:12px;color:var(--teal);font-weight:700">43 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--al);color:var(--ad)">HW</div><div style="flex:1;font-size:12px;font-weight:600">dr. Hendra W.</div><span style="font-size:12px;color:var(--teal);font-weight:700">38 pasien</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Triage Outcome</div>
+          <div style="position:relative;height:130px"><canvas id="cTO"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Kepuasan per Layanan</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Chat Dokter</span><span style="font-weight:700;color:var(--teal)">97%</span></div><div class="progress-bar"><div class="progress-fill" style="width:97%;background:var(--teal)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Triage AI</span><span style="font-weight:700;color:var(--blue)">94%</span></div><div class="progress-bar"><div class="progress-fill" style="width:94%;background:var(--blue)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Antrian Online</span><span style="font-weight:700;color:var(--green)">91%</span></div><div class="progress-bar"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Forum Kesehatan</span><span style="font-weight:700;color:var(--amber)">88%</span></div><div class="progress-bar"><div class="progress-fill" style="width:88%;background:var(--amber)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ OTHER PAGES ════════════ -->
+    <div id="page-rekam" class="page">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Rekam Medis Pasien</span><button class="btn btn-p"><i class="ti ti-plus"></i> Tambah Rekam</button></div>
+        <div class="qlist">
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px">BS</div><div class="qi-info"><div class="qi-name">Budi Santoso — No. 00124</div><div class="qi-dtl">Hipertensi, Demam · Terakhir: 12 Mei 2026</div></div><span class="pill p-tl">Aktif</span></div>
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--bl);color:var(--bd)">SR</div><div class="qi-info"><div class="qi-name">Siti Rahayu — No. 00125</div><div class="qi-dtl">ISPA · Terakhir: 12 Mei 2026</div></div><span class="pill p-gn">Selesai</span></div>
+          <div class="qi" style="background:var(--rl)"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--rl);color:var(--rd)">AF</div><div class="qi-info"><div class="qi-name">Ahmad Fauzi — No. 00126</div><div class="qi-dtl">Jantung koroner · Dirujuk IGD</div></div><span class="pill p-rd">Darurat</span></div>
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--gl);color:var(--gd)">DK</div><div class="qi-info"><div class="qi-name">Dewi Kusuma — No. 00127</div><div class="qi-dtl">Kehamilan TM2 · Kontrol rutin</div></div><span class="pill p-bl">Dalam antrian</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="page-dokter" class="page">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Dokter Online</span><span class="pill p-tl">7 aktif</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px">RK</div><div class="qi-info"><div class="qi-name">dr. Rizky Kurniawan</div><div class="qi-dtl">Dokter Umum · 8 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--bl);color:var(--bd)">AP</div><div class="qi-info"><div class="qi-name">dr. Ayu Pratiwi</div><div class="qi-dtl">Bidan · 5 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--cl);color:var(--coral)">BH</div><div class="qi-info"><div class="qi-name">dr. Bagas Hernawan</div><div class="qi-dtl">Penyakit Dalam · 3 pasien</div></div><span class="pill p-am">Sibuk</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--gl);color:var(--gd)">LM</div><div class="qi-info"><div class="qi-name">Bd. Lestari Maulida</div><div class="qi-dtl">Bidan · 6 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Statistik Hari Ini</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Total konsultasi</span><span style="font-size:16px;font-weight:700">22</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Rata-rata durasi</span><span style="font-size:16px;font-weight:700">14 mnt</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Kepuasan pasien</span><span style="font-size:16px;font-weight:700;color:var(--teal)">94%</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Rujukan IGD</span><span style="font-size:16px;font-weight:700;color:var(--red)">2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="page-forum" class="page">
+      <div class="card" style="text-align:center;padding:60px 20px"><i class="ti ti-message-circle-2" style="font-size:48px;color:var(--hint)"></i><div style="font-size:16px;font-weight:700;margin:14px 0 8px">Forum Kesehatan</div><div style="font-size:13px;color:var(--muted);margin-bottom:18px">Diskusi kesehatan termoderasi oleh tenaga medis berpengalaman</div><button class="btn btn-p" style="margin:0 auto">Buka Forum</button></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- PASIEN MODAL -->
+<div class="overlay" id="pm">
+  <div class="mbox mbox-lg">
+    <div class="mhdr"><span class="mtitle" id="pm-title"></span><span class="mclose" onclick="closePM()"><i class="ti ti-x"></i></span></div>
+    <div class="mbody" id="pm-body"></div>
+    <div class="mftr" id="pm-ftr"></div>
+  </div>
+</div>
+
+<div class="tw" id="tw"></div>
+
+<script>
+/* ══════════════ NAVIGATION ══════════════ */
+const PT={dashboard:'Dashboard',antrian:'Manajemen Antrian',konsultasi:'Chat Dokter Spesialis',pasien:'Data Pasien',triage:'Triage AI',rekam:'Rekam Medis',dokter:'Dokter Online',laporan:'Laporan & Analitik',forum:'Forum Kesehatan'};
+let ci={};
+function goPage(el,id){
+  document.querySelectorAll('.ni').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('pageTitle').textContent=PT[id]||id;
+  closeExp();
+  if(id==='dashboard'&&!ci.d){initDashCharts();ci.d=1}
+  if(id==='laporan'&&!ci.l){initLapCharts();ci.l=1}
+  if(id==='pasien'){renderPStats();applyPF()}
+  if(id==='antrian'){renderKB()}
+  if(id==='konsultasi'){renderDocs()}
+}
+function goPageByName(n){document.querySelectorAll('.ni').forEach(el=>{if(el.textContent.toLowerCase().includes(n))el.click()})}
+
+/* ══════════════ DARK MODE ══════════════ */
+let dark=false;
+function toggleDark(){
+  dark=!dark;
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('dmt').classList.toggle('on',dark);
+  document.getElementById('dmlbl').textContent=dark?'Mode Terang':'Mode Gelap';
+  document.getElementById('dmico').className=dark?'ti ti-sun':'ti ti-moon';
+  ci={};
+  setTimeout(()=>{
+    const a=document.querySelector('.page.active');if(!a)return;
+    const id=a.id.replace('page-','');
+    if(id==='dashboard'){initDashCharts();ci.d=1}
+    if(id==='laporan'){initLapCharts();ci.l=1}
+  },60);
+  toast(dark?'Mode gelap aktif 🌙':'Mode terang aktif ☀️','info');
+}
+
+/* ══════════════ NOTIFICATIONS ══════════════ */
+const NOTIFS=[
+  {id:1,ico:'ti-alert-circle',bg:'var(--rl)',ic:'var(--red)',msg:'Ahmad Fauzi (67th) terdeteksi gejala darurat — nyeri dada',time:'2 mnt lalu',u:true},
+  {id:2,ico:'ti-calendar-check',bg:'var(--tl)',ic:'var(--teal)',msg:'Booking dr. Ayu dikonfirmasi — 13 Mei 09.00 WIB',time:'15 mnt lalu',u:true},
+  {id:3,ico:'ti-messages',bg:'var(--bl)',ic:'var(--blue)',msg:'Pesan baru dari dr. Rizky di konsultasi Budi S.',time:'32 mnt lalu',u:true},
+  {id:4,ico:'ti-user-plus',bg:'var(--gl)',ic:'var(--green)',msg:'Pasien baru terdaftar: Rina Wati (29th)',time:'1 jam lalu',u:true},
+  {id:5,ico:'ti-check',bg:'var(--tl)',ic:'var(--teal)',msg:'Konsultasi #018 Siti Rahayu selesai — rating 5 bintang',time:'2 jam lalu',u:false},
+];
+let unread=4;
+function renderNotifs(){
+  document.getElementById('nList').innerHTML=NOTIFS.map(n=>`
+    <div class="ni2${n.u?' unread':''}" onclick="readN(${n.id})">
+      <div class="ni2-icon" style="background:${n.bg}"><i class="ti ${n.ico}" style="color:${n.ic}"></i></div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:500;line-height:1.5">${n.msg}</div><div style="font-size:11px;color:var(--hint);margin-top:3px">${n.time}</div></div>
+      ${n.u?'<div class="ni2-dot"></div>':''}
+    </div>`).join('');
+  const b=document.getElementById('nBadge');b.textContent=unread;b.style.display=unread>0?'flex':'none';
+}
+function readN(id){const n=NOTIFS.find(x=>x.id===id);if(n&&n.u){n.u=false;unread=Math.max(0,unread-1);renderNotifs()}}
+function markAllRead(){NOTIFS.forEach(n=>n.u=false);unread=0;renderNotifs();toast('Semua notifikasi telah dibaca','success')}
+function toggleNotif(){const p=document.getElementById('nPanel'),o=document.getElementById('nOv'),open=p.classList.contains('open');p.classList.toggle('open',!open);o.classList.toggle('show',!open)}
+function closeNotif(){document.getElementById('nPanel').classList.remove('open');document.getElementById('nOv').classList.remove('show')}
+
+/* ══════════════ EXPORT ══════════════ */
+function toggleExp(){const m=document.getElementById('expMenu');m.style.display=m.style.display==='block'?'none':'block'}
+function closeExp(){document.getElementById('expMenu').style.display='none'}
+document.addEventListener('click',e=>{if(!document.getElementById('expBtn').contains(e.target))closeExp()});
+function exportCSV(){
+  closeExp();
+  const rows=[['No.','Nama','Usia','JK','Keluhan','Dokter','Status','Kunjungan'],...ALL_P.map(p=>[p.id,p.nama,p.usia,p.jk==='L'?'L':'P',p.keluhan,p.dokter,p.status,p.kunjungan])];
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`klinik_pasien_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  toast('Data berhasil diexport ke CSV ✓','success');
+}
+function exportPDF(){
+  closeExp();
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Laporan KlinikOnline</title><style>body{font-family:Arial,sans-serif;padding:30px;font-size:12px}h1{color:#1D9E75;margin-bottom:4px}p.sub{color:#888;margin-bottom:20px}table{width:100%;border-collapse:collapse}th{background:#1D9E75;color:#fff;padding:8px 10px;text-align:left;font-size:11px}td{padding:8px 10px;border-bottom:1px solid #eee}tr:nth-child(even){background:#f9f9f9}.ft{margin-top:30px;color:#aaa;font-size:10px}</style></head><body><h1>KlinikOnline — Laporan Data Pasien</h1><p class="sub">Dicetak: ${new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p><table><tr><th>No.</th><th>Nama</th><th>Usia</th><th>Keluhan</th><th>Dokter</th><th>Status</th><th>Kunjungan</th></tr>${ALL_P.map(p=>`<tr><td>${p.id}</td><td>${p.nama}</td><td>${p.usia}th</td><td>${p.keluhan}</td><td>${p.dokter}</td><td>${p.status}</td><td>${p.kunjungan}</td></tr>`).join('')}</table><div class="ft">KlinikOnline — Sistem Kesehatan Komunitas | ${ALL_P.length} pasien terdaftar</div></body></html>`);
+  w.document.close();w.print();
+  toast('Laporan PDF siap dicetak ✓','success');
+}
+
+/* ══════════════ TOAST ══════════════ */
+function toast(msg,type='info'){
+  const w=document.getElementById('tw');const t=document.createElement('div');t.className='toast';
+  const c={success:'var(--teal)',error:'var(--red)',info:'var(--blue)'};
+  const ic={success:'ti-circle-check',error:'ti-circle-x',info:'ti-info-circle'};
+  t.innerHTML=`<i class="ti ${ic[type]}" style="color:${c[type]};font-size:18px;flex-shrink:0"></i><span>${msg}</span>`;
+  w.appendChild(t);setTimeout(()=>{t.style.cssText='opacity:0;transform:translateY(8px);transition:all .3s';setTimeout(()=>t.remove(),300)},3000);
+}
+
+/* ══════════════ DASHBOARD CHARTS ══════════════ */
+let cK,cS,cJ;
+function gc(){return{text:dark?'#c0c4d0':'#6b7280',grid:dark?'#2a2d38':'#e8e9ed',surf:dark?'#1a1d26':'#fff'}}
+function initDashCharts(){
+  const c=gc();
+  if(cK)cK.destroy();if(cS)cS.destroy();if(cJ)cJ.destroy();
+  cK=new Chart(document.getElementById('cK'),{type:'bar',data:{labels:['6 Mei','7 Mei','8 Mei','9 Mei','10 Mei','11 Mei','12 Mei'],datasets:[{label:'Kunjungan',data:[18,22,15,28,31,20,24],backgroundColor:'rgba(29,158,117,.75)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:c.grid},ticks:{color:c.text,font:{size:11}}},y:{grid:{color:c.grid},ticks:{color:c.text,font:{size:11}},beginAtZero:true}}}});
+  const sl=['Umum','Kandungan','Anak','Jantung','Lainnya'],sd=[38,22,18,12,10],sc=['#1D9E75','#378ADD','#639922','#E24B4A','#BA7517'];
+  cS=new Chart(document.getElementById('cS'),{type:'doughnut',data:{labels:sl,datasets:[{data:sd,backgroundColor:sc,borderWidth:2,borderColor:c.surf}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}});
+  document.getElementById('cLeg').innerHTML=sl.map((l,i)=>`<div style="display:flex;align-items:center;gap:5px"><div style="width:7px;height:7px;border-radius:50%;background:${sc[i]};flex-shrink:0"></div><span style="color:${c.text}">${l} ${sd[i]}%</span></div>`).join('');
+  cJ=new Chart(document.getElementById('cJ'),{type:'bar',data:{labels:['07','08','09','10','11','12','13','14','15','16','17'],datasets:[{data:[2,8,14,18,12,5,9,13,10,7,3],backgroundColor:ctx=>ctx.dataIndex===3?'#1D9E75':'rgba(29,158,117,.35)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:c.text,font:{size:10}}},y:{display:false,beginAtZero:true}}}});
+}
+function swDash(el,type){document.querySelectorAll('#page-dashboard .ctab').forEach(t=>t.classList.remove('active'));el.classList.add('active');if(cK){cK.config.type=type;cK.update()}}
+
+/* ══════════════ LAPORAN CHARTS ══════════════ */
+let cLap,cPeny,cTO;
+function initLapCharts(){
+  const c=gc();
+  if(cLap)cLap.destroy();if(cPeny)cPeny.destroy();if(cTO)cTO.destroy();
+  cLap=new Chart(document.getElementById('cLap'),{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','Mei'],datasets:[{label:'Kunjungan',data:[210,245,198,290,342],backgroundColor:'rgba(29,158,117,.75)',borderRadius:8,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:c.grid},ticks:{color:c.text}},y:{grid:{color:c.grid},ticks:{color:c.text},beginAtZero:true}}}});
+  cPeny=new Chart(document.getElementById('cPeny'),{type:'bar',data:{labels:['ISPA','Hipertensi','Diabetes','Demam','Diare','Kulit','Lainnya'],datasets:[{label:'Kasus',data:[82,61,45,52,38,29,35],backgroundColor:['#378ADD','#E24B4A','#BA7517','#1D9E75','#D85A30','#7F77DD','#9ca3af'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:c.grid},ticks:{color:c.text},beginAtZero:true},y:{grid:{display:false},ticks:{color:c.text}}}}});
+  cTO=new Chart(document.getElementById('cTO'),{type:'pie',data:{labels:['Ringan','Sedang','Darurat'],datasets:[{data:[62,26,12],backgroundColor:['#1D9E75','#BA7517','#E24B4A'],borderWidth:2,borderColor:c.surf}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},color:c.text,padding:6}}}}});
+}
+function swLap(el,type){
+  document.querySelectorAll('#page-laporan .ctab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  if(!cLap)return;
+  if(type==='area'){cLap.config.type='line';cLap.data.datasets[0].fill=true;cLap.data.datasets[0].backgroundColor='rgba(29,158,117,.15)';cLap.data.datasets[0].borderColor='#1D9E75';cLap.data.datasets[0].tension=.4}
+  else if(type==='line'){cLap.config.type='line';cLap.data.datasets[0].fill=false;cLap.data.datasets[0].borderColor='#1D9E75';cLap.data.datasets[0].tension=.4}
+  else{cLap.config.type='bar';delete cLap.data.datasets[0].fill;delete cLap.data.datasets[0].borderColor;delete cLap.data.datasets[0].tension}
+  cLap.update();
+}
+
+/* ══════════════ KANBAN ANTRIAN ══════════════ */
+let KB={
+  menunggu:[{id:'A001',nama:'Budi Santoso',usia:45,kel:'Sakit kepala, demam',wkt:'08:12',dok:'dr. Rizky K.',p:'biasa'},{id:'A002',nama:'Siti Rahayu',usia:32,kel:'Batuk pilek 3 hari',wkt:'08:35',dok:'dr. Rizky K.',p:'biasa'},{id:'A004',nama:'Dewi Kusuma',usia:28,kel:'Kontrol kehamilan TM2',wkt:'08:50',dok:'dr. Ayu P.',p:'biasa'},{id:'A005',nama:'Rina Wati',usia:29,kel:'Alergi kulit mendadak',wkt:'08:58',dok:'dr. Rizky K.',p:'sedang'}],
+  dilayani:[{id:'A003',nama:'Ahmad Fauzi',usia:67,kel:'Nyeri dada, sesak nafas',wkt:'08:41',dok:'dr. Bagas H.',p:'darurat'}],
+  selesai:[{id:'A006',nama:'Hendra Saputra',usia:51,kel:'Diabetes kontrol',wkt:'07:50',dok:'dr. Hendra W.',p:'biasa'},{id:'A007',nama:'Layla Nur',usia:8,kel:'Demam dan batuk',wkt:'07:30',dok:'dr. Lestari M.',p:'biasa'}]
+};
+const PC={biasa:['var(--bl)','var(--bd)','Normal'],sedang:['var(--al)','var(--ad)','Prioritas'],darurat:['var(--rl)','var(--rd)','DARURAT']};
+let dId=null,dFrom=null;
+function renderKB(){
+  const cols=[{k:'menunggu',l:'⏳ Menunggu',pc:'p-bl'},{k:'dilayani',l:'🩺 Sedang Dilayani',pc:'p-tl'},{k:'selesai',l:'✅ Selesai',pc:'p-gn'}];
+  document.getElementById('kb-board').innerHTML=cols.map(col=>`
+    <div class="kb-col" id="col-${col.k}" ondragover="dOver(event,'${col.k}')" ondrop="dDrop(event,'${col.k}')" ondragleave="dLeave('${col.k}')">
+      <div class="kb-hdr"><span class="kb-title">${col.l}</span><span class="pill ${col.pc}">${KB[col.k].length}</span></div>
+      <div id="cards-${col.k}">${KB[col.k].map(p=>{const[bg,fg,pl]=PC[p.p];return`<div class="kcard" draggable="true" id="kc-${p.id}" ondragstart="dSt(event,'${p.id}','${col.k}')"><span class="k-badge pill" style="background:${bg};color:${fg}">${pl}</span><div class="k-num">#${p.id}</div><div class="k-name">${p.nama}, ${p.usia}th</div><div class="k-dtl">${p.kel}</div><div class="k-ftr"><span class="k-time"><i class="ti ti-clock"></i>${p.wkt}</span><span style="font-size:11px;color:var(--muted)">${p.dok}</span></div></div>`}).join('')}</div>
+    </div>`).join('');
+  document.getElementById('ka-tunggu').textContent=KB.menunggu.length;
+  document.getElementById('ka-layan').textContent=KB.dilayani.length;
+  document.getElementById('ka-selesai').textContent=KB.selesai.length;
+  document.getElementById('b-antrian').textContent=KB.menunggu.length;
+}
+function dSt(e,id,from){dId=id;dFrom=from;setTimeout(()=>document.getElementById('kc-'+id)?.classList.add('dragging'),0)}
+function dOver(e,k){e.preventDefault();document.getElementById('col-'+k)?.classList.add('drag-over')}
+function dLeave(k){document.getElementById('col-'+k)?.classList.remove('drag-over')}
+function dDrop(e,to){
+  e.preventDefault();document.getElementById('col-'+to)?.classList.remove('drag-over');
+  if(!dId||dFrom===to){dId=null;return}
+  const i=KB[dFrom].findIndex(p=>p.id===dId);if(i>-1){const[c]=KB[dFrom].splice(i,1);KB[to].push(c)}
+  dId=null;dFrom=null;renderKB();
+  toast('Pasien berhasil dipindahkan','success');
+}
+function tambahAntrian(){
+  const names=['Yusuf Hidayat','Rini Astuti','Dian Pratiwi','Andi Kurniawan'];
+  const kels=['Demam dan pusing','Batuk kronik','Nyeri sendi','Kontrol gula darah'];
+  const n=names[Math.floor(Math.random()*4)],k=kels[Math.floor(Math.random()*4)];
+  const cnt=KB.menunggu.length+KB.dilayani.length+KB.selesai.length;
+  KB.menunggu.push({id:'A'+String(100+cnt).padStart(3,'0'),nama:n,usia:20+Math.floor(Math.random()*50),kel:k,wkt:tnow(),dok:'dr. Rizky K.',p:'biasa'});
+  renderKB();toast(`${n} ditambahkan ke antrian`,'success');
+}
+
+/* ══════════════ TRIAGE ══════════════ */
+function runTriage(){
+  const s=document.getElementById('pt-symp').value,x=document.getElementById('pt-extra').value,box=document.getElementById('triage-result');
+  if(!s){toast('Pilih gejala terlebih dahulu','error');return}
+  const dar=s==='dada'||(s==='kepala'&&x==='kesadaran')||x==='pingsan';
+  const sed=s==='perut'||s==='demam'||x==='keringat'||x==='mual';
+  let lv,col,bg,msg,act;
+  if(dar){lv='🔴 DARURAT';col='var(--rd)';bg='var(--rl)';msg='Kemungkinan kondisi medis serius. Pasien memerlukan penanganan segera.';act='→ Rujuk ke IGD / hubungi 119 sekarang!'}
+  else if(sed){lv='🟡 SEDANG';col='var(--ad)';bg='var(--al)';msg='Gejala memerlukan evaluasi dokter dalam waktu dekat.';act='→ Masukkan ke antrian prioritas sedang.'}
+  else{lv='🟢 RINGAN';col='var(--gd)';bg='var(--gl)';msg='Kondisi dapat ditangani secara umum.';act='→ Masukkan ke antrian reguler dan resepkan obat.'}
+  box.style.cssText=`display:block;background:${bg};border:1px solid ${col};padding:12px 14px;border-radius:var(--rs)`;
+  box.innerHTML=`<div style="font-size:11px;color:${col};font-weight:700;margin-bottom:4px">${lv}</div><div style="font-size:13px;font-weight:600;color:${col};margin-bottom:4px">${msg}</div><div style="font-size:12px;color:${col}">${act}</div>`;
+  toast(`Triage: ${lv}`,dar?'error':sed?'info':'success');
+}
+
+/* ══════════════ CHAT / KONSULTASI ══════════════ */
+const DOCS=[
+  {id:1,name:'dr. Rizky Kurniawan',spec:'Dokter Umum',sk:'umum',rat:'4.9',ul:'1.2rb',on:true,ini:'RK',bg:'var(--tl)',fg:'var(--td)'},
+  {id:2,name:'dr. Ayu Pratiwi, SpOG',spec:'Kandungan & Kebidanan',sk:'kandungan',rat:'4.8',ul:'980',on:true,ini:'AP',bg:'var(--bl)',fg:'var(--bd)'},
+  {id:3,name:'dr. Bagas Hernawan, SpJP',spec:'Jantung & Pembuluh Darah',sk:'jantung',rat:'4.9',ul:'760',on:false,ini:'BH',bg:'var(--cl)',fg:'var(--coral)'},
+  {id:4,name:'dr. Lestari Maulida, SpA',spec:'Dokter Anak',sk:'anak',rat:'5.0',ul:'2.1rb',on:true,ini:'LM',bg:'var(--gl)',fg:'var(--gd)'},
+  {id:5,name:'dr. Fajar Nugraha, SpKK',spec:'Kulit & Kelamin',sk:'kulit',rat:'4.7',ul:'540',on:false,ini:'FN',bg:'var(--al)',fg:'var(--ad)'},
+  {id:6,name:'drg. Sari Dewi',spec:'Dokter Gigi',sk:'gigi',rat:'4.8',ul:'430',on:true,ini:'SD',bg:'var(--pl)',fg:'var(--pd)'},
+  {id:7,name:'dr. Hendra Wijaya, SpPD',spec:'Penyakit Dalam',sk:'umum',rat:'4.9',ul:'890',on:true,ini:'HW',bg:'var(--tl)',fg:'var(--td)'},
+];
+const REP={
+  umum:["Terima kasih menghubungi saya. Bisa ceritakan keluhan Anda lebih detail?","Sudah berapa lama gejala ini berlangsung? Apakah disertai demam?","Berdasarkan gejala, kemungkinan ini infeksi ringan. Apakah ada riwayat alergi obat?","Saya akan berikan rekomendasi. Mohon istirahat dan banyak minum air putih ya.","Baik, saya resepkan beberapa obat untuk meringankan keluhan Anda."],
+  kandungan:["Halo, saya dr. Ayu. Apa yang ingin dikonsultasikan seputar kehamilan?","Usia kehamilan saat ini berapa minggu? Sudah ada pemeriksaan sebelumnya?","Gejala ini cukup umum pada trimester tersebut, namun tetap perlu diperhatikan.","Apakah rutin kontrol ke bidan atau dokter kandungan?","Saya sarankan segera lakukan USG untuk memastikan kondisi janin."],
+  jantung:["Selamat datang. Saya bantu konsultasi kesehatan jantung Anda.","Apakah ada riwayat penyakit jantung dalam keluarga?","Gejala yang Anda deskripsikan perlu dievaluasi lebih lanjut segera.","Tolong ukur tekanan darah sekarang dan informasikan hasilnya.","Saya rekomendasikan pemeriksaan EKG dan cek kolesterol segera."],
+  anak:["Halo! Saya dr. Lestari. Ada yang bisa saya bantu untuk si kecil?","Berapa usia anak? Apakah sudah imunisasi lengkap?","Demam pada anak di bawah 3 bulan perlu penanganan segera.","Pola makan dan tidur sangat berpengaruh pada imunitas anak.","Bisakah kirimkan foto area yang bermasalah untuk saya periksa?"],
+  kulit:["Halo, saya dr. Fajar. Konsultasikan keluhan kulit Anda.","Sejak kapan muncul keluhan? Terasa gatal atau perih?","Apakah pernah menggunakan produk perawatan kulit baru?","Berdasarkan deskripsi, kemungkinan ini dermatitis kontak atau eksim.","Hindari menggaruk ya. Saya akan rekomendasikan krim topikal."],
+  gigi:["Halo! Ada keluhan gigi yang ingin dikonsultasikan?","Nyeri giginya sudah berapa hari? Apakah ada pembengkakan?","Apakah rasa sakitnya berdenyut atau ngilu saat makan dingin/panas?","Berdasarkan gejala, kemungkinan ada infeksi pada pulpa gigi.","Saya sarankan segera ke dokter gigi untuk penanganan langsung ya."],
+};
+let aDoc=null,chatH={},specF='semua';
+function renderDocs(filter,q){
+  filter=filter||specF;q=q||'';
+  const list=document.getElementById('doc-list');if(!list)return;
+  const f=DOCS.filter(d=>(filter==='semua'||d.sk===filter)&&(!q||d.name.toLowerCase().includes(q.toLowerCase())||d.spec.toLowerCase().includes(q.toLowerCase())));
+  list.innerHTML=f.map(d=>`
+    <div class="dcard${aDoc&&aDoc.id===d.id?' sel':''}" onclick="selDoc(${d.id})">
+      <div class="dav" style="background:${d.bg};color:${d.fg}">${d.ini}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:5px"><span class="dname" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${d.name}</span><div class="${d.on?'odot':'xdot'}"></div></div>
+        <div class="dspec">${d.spec}</div>
+        <div class="dmeta"><span class="drat">★ ${d.rat}</span><span style="color:var(--hint)">·</span><span style="font-size:11px;color:var(--muted)">${d.ul} ulasan</span><span style="margin-left:auto;background:var(--tl);color:var(--td);padding:1px 6px;border-radius:99px;font-size:10px;font-weight:700">Gratis</span></div>
+      </div>
+    </div>`).join('')||'<div style="text-align:center;padding:30px;font-size:13px;color:var(--muted)">Tidak ditemukan</div>';
+}
+function fSpec(el,spec){document.querySelectorAll('.schip').forEach(c=>c.classList.remove('active'));el.classList.add('active');specF=spec;renderDocs(spec)}
+function srchDoc(q){renderDocs(specF,q)}
+function selDoc(id){
+  aDoc=DOCS.find(d=>d.id===id);renderDocs();
+  document.getElementById('cempty').style.display='none';
+  const ca=document.getElementById('chat-active');ca.style.display='flex';
+  const av=document.getElementById('ch-av');av.style.background=aDoc.bg;av.style.color=aDoc.fg;av.textContent=aDoc.ini;
+  document.getElementById('ch-name').textContent=aDoc.name;
+  document.getElementById('ch-status').innerHTML=aDoc.on?`<span style="color:var(--green);font-weight:600">● Online</span> · Biasanya membalas dalam 1 menit`:`<span style="color:var(--hint)">● Offline</span> · Tinggalkan pesan`;
+  if(!chatH[id]){chatH[id]=[{t:'sys',txt:'Konsultasi dimulai · '+tnow()},{t:'in',txt:`Halo! Saya ${aDoc.name}, ${aDoc.spec}. Siap membantu konsultasi Anda. Semua informasi bersifat <strong>rahasia dan aman</strong>. Silakan ceritakan keluhan Anda. 🩺`,tm:tnow()}]}
+  renderChat(id);renderQR();
+  toast(`Terhubung dengan ${aDoc.name}`,'success');
+}
+function renderChat(id){
+  const msgs=chatH[id]||[],d=DOCS.find(x=>x.id===id),box=document.getElementById('cmsgs');
+  box.innerHTML=msgs.map(m=>{
+    if(m.t==='sys')return`<div class="msys"><span>${m.txt}</span></div>`;
+    if(m.t==='out')return`<div class="mout"><div class="mtime">${m.tm}</div><div class="bub">${m.txt}</div></div>`;
+    if(m.t==='file')return`<div class="mout"><div class="mtime">${m.tm}</div><div class="bub" style="background:var(--td);padding:10px 12px;display:flex;gap:8px;align-items:center"><i class="ti ti-file-medical" style="font-size:18px"></i><div><div style="font-size:12px;font-weight:600">${m.fn}</div><div style="font-size:10px;opacity:.8">${m.sz}</div></div></div></div>`;
+    if(m.t==='rx')return`<div class="min"><div class="mav" style="background:${d.bg};color:${d.fg}">${d.ini}</div><div><div class="rx"><div class="rx-title"><i class="ti ti-prescription"></i> Rekomendasi Obat</div>${m.items.map(i=>`<div class="rx-item">💊 ${i}</div>`).join('')}</div><div class="mtime" style="margin-top:3px">${m.tm}</div></div></div>`;
+    return`<div class="min"><div class="mav" style="background:${d.bg};color:${d.fg}">${d.ini}</div><div><div class="bub">${m.txt}</div><div class="mtime" style="margin-top:3px">${m.tm}</div></div></div>`;
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+function renderQR(){
+  const row=document.getElementById('qr-row');row.innerHTML='';
+  ['Saya demam tinggi','Keluhan sudah 3 hari','Riwayat diabetes','Perlu periksa lab?','Terima kasih dokter'].forEach(r=>{
+    const b=document.createElement('button');b.className='btn btn-sm';b.style.borderRadius='99px';b.textContent=r;b.onclick=()=>{document.getElementById('cinput').value=r;sendMsg()};row.appendChild(b);
+  });
+}
+function sendMsg(){
+  const inp=document.getElementById('cinput'),txt=inp.value.trim();if(!txt||!aDoc)return;
+  chatH[aDoc.id].push({t:'out',txt,tm:tnow()});inp.value='';inp.style.height='auto';renderChat(aDoc.id);showTyping();
+}
+function showTyping(){
+  const box=document.getElementById('cmsgs'),d=aDoc;
+  const el=document.createElement('div');el.className='min';el.id='tind';
+  el.innerHTML=`<div class="mav" style="background:${d.bg};color:${d.fg}">${d.ini}</div><div class="bub"><div class="tdots"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(el);box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{
+    el.remove();
+    const reps=REP[aDoc.sk]||REP.umum;
+    const cnt=chatH[aDoc.id].filter(m=>m.t==='in').length;
+    if(cnt===3)chatH[aDoc.id].push({t:'rx',tm:tnow(),items:['Paracetamol 500mg — 3x sehari setelah makan','Vitamin C 500mg — 1x sehari','Ambroxol 30mg — 3x sehari jika batuk']});
+    else chatH[aDoc.id].push({t:'in',txt:reps[cnt%reps.length],tm:tnow()});
+    renderChat(aDoc.id);
+  },1200+Math.random()*1000);
+}
+function simFile(){
+  if(!aDoc)return;
+  const fs=[['hasil_lab.pdf','240 KB'],['foto_keluhan.jpg','1.2 MB'],['rekam_lama.pdf','560 KB']];
+  const[fn,sz]=fs[Math.floor(Math.random()*3)];
+  chatH[aDoc.id].push({t:'file',fn,sz,tm:tnow()});renderChat(aDoc.id);showTyping();
+}
+function hKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,80)+'px'}
+function openBook(){
+  if(!aDoc)return;
+  const d=aDoc;
+  const av=document.getElementById('b-av');av.style.background=d.bg;av.style.color=d.fg;av.textContent=d.ini;
+  document.getElementById('b-name').textContent=d.name;document.getElementById('b-spec').textContent=d.spec;
+  const days=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  document.getElementById('dpicker').innerHTML=Array.from({length:5},(_,i)=>{const d2=new Date();d2.setDate(d2.getDate()+i);return`<div class="slot${i===0?' sel':''}" onclick="selD(this)">${i===0?'Hari ini':days[d2.getDay()]}<br><strong>${d2.getDate()} ${months[d2.getMonth()]}</strong></div>`}).join('');
+  document.getElementById('tpicker').innerHTML=['08.00','09.00','10.00','11.00','13.00','14.00','15.00','16.00','17.00'].map((s,i)=>`<div class="slot${[1,4].includes(i)?' taken':''}" onclick="selT(this)">${s}</div>`).join('');
+  document.getElementById('bmodal').classList.add('show');
+}
+function selD(el){document.querySelectorAll('#dpicker .slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel')}
+function selT(el){if(el.classList.contains('taken'))return;document.querySelectorAll('#tpicker .slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel')}
+function closeBook(){document.getElementById('bmodal').classList.remove('show')}
+function konfBook(){
+  const t=document.querySelector('#tpicker .sel');if(!t){toast('Pilih jam terlebih dahulu','error');return}
+  const dd=document.querySelector('#dpicker .sel');
+  chatH[aDoc.id].push({t:'sys',txt:`✅ Booking dikonfirmasi: ${aDoc.name} · ${dd.innerText.replace('\n',' ')} · Pukul ${t.textContent} WIB`});
+  closeBook();renderChat(aDoc.id);toast('Booking jadwal berhasil dikonfirmasi ✓','success');
+}
+
+/* ══════════════ DATA PASIEN ══════════════ */
+const ALL_P=[
+  {id:'P-00124',nama:'Budi Santoso',ini:'BS',usia:45,jk:'L',telp:'0812-3456-7890',keluhan:'Hipertensi, Demam',sp:'Umum',dokter:'dr. Rizky K.',kunjungan:'12 Mei 2026',status:'Aktif',alergi:'Aspirin',darah:'O+',riwayat:['Hipertensi (2021)','Demam tifoid (2019)'],bg:'var(--tl)',fg:'var(--td)'},
+  {id:'P-00125',nama:'Siti Rahayu',ini:'SR',usia:32,jk:'P',telp:'0813-9876-5432',keluhan:'ISPA, Batuk pilek',sp:'Umum',dokter:'dr. Rizky K.',kunjungan:'12 Mei 2026',status:'Selesai',alergi:'-',darah:'A+',riwayat:['ISPA (2025)'],bg:'var(--bl)',fg:'var(--bd)'},
+  {id:'P-00126',nama:'Ahmad Fauzi',ini:'AF',usia:67,jk:'L',telp:'0856-1122-3344',keluhan:'Nyeri dada, Sesak nafas',sp:'Jantung',dokter:'dr. Bagas H.',kunjungan:'12 Mei 2026',status:'Darurat',alergi:'Penisilin',darah:'B+',riwayat:['Jantung koroner (2022)','Hipertensi (2018)'],bg:'var(--rl)',fg:'var(--rd)'},
+  {id:'P-00127',nama:'Dewi Kusuma',ini:'DK',usia:28,jk:'P',telp:'0877-4455-6677',keluhan:'Kontrol kehamilan TM2',sp:'Kandungan',dokter:'dr. Ayu P.',kunjungan:'12 Mei 2026',status:'Dalam antrian',alergi:'-',darah:'AB+',riwayat:['Kehamilan pertama'],bg:'var(--gl)',fg:'var(--gd)'},
+  {id:'P-00128',nama:'Rina Wati',ini:'RW',usia:29,jk:'P',telp:'0821-8899-0011',keluhan:'Alergi kulit mendadak',sp:'Umum',dokter:'dr. Rizky K.',kunjungan:'12 Mei 2026',status:'Aktif',alergi:'Seafood',darah:'O-',riwayat:['Urtikaria (2025)'],bg:'var(--al)',fg:'var(--ad)'},
+  {id:'P-00119',nama:'Hendra Saputra',ini:'HS',usia:51,jk:'L',telp:'0895-3322-1100',keluhan:'Diabetes kontrol rutin',sp:'Umum',dokter:'dr. Hendra W.',kunjungan:'11 Mei 2026',status:'Selesai',alergi:'-',darah:'A-',riwayat:['Diabetes tipe 2 (2018)'],bg:'var(--tl)',fg:'var(--td)'},
+  {id:'P-00118',nama:'Layla Nur',ini:'LN',usia:8,jk:'P',telp:'0812-0000-1111',keluhan:'Demam dan batuk anak',sp:'Anak',dokter:'dr. Lestari M.',kunjungan:'11 Mei 2026',status:'Selesai',alergi:'-',darah:'B-',riwayat:['ISPA berulang'],bg:'var(--gl)',fg:'var(--gd)'},
+  {id:'P-00117',nama:'Agus Priyanto',ini:'AP',usia:40,jk:'L',telp:'0831-5566-7788',keluhan:'Sakit gigi geraham',sp:'Gigi',dokter:'drg. Sari D.',kunjungan:'10 Mei 2026',status:'Selesai',alergi:'Ibuprofen',darah:'O+',riwayat:['Karies (2024)'],bg:'var(--cl)',fg:'var(--coral)'},
+];
+const PPC={'Aktif':'p-tl','Selesai':'p-gn','Darurat':'p-rd','Dalam antrian':'p-bl'};
+let PD=[...ALL_P],PQ='',PS='',PP=0;const SZ=5;
+function renderPStats(){
+  const a=ALL_P.filter(p=>['Aktif','Dalam antrian'].includes(p.status)).length;
+  const d=ALL_P.filter(p=>p.status==='Darurat').length;
+  const s=ALL_P.filter(p=>p.status==='Selesai').length;
+  document.getElementById('ps-stats').innerHTML=[
+    ['Total Terdaftar',ALL_P.length,''],['Sedang Aktif',a,'color:var(--teal)'],['Darurat',d,'color:var(--red)'],['Selesai Hari Ini',s,'color:var(--green)']
+  ].map(([l,v,st])=>`<div class="sc"><div class="sc-val" style="${st}">${v}</div><div class="sc-lbl">${l}</div></div>`).join('');
+}
+function applyPF(){
+  PD=ALL_P.filter(p=>{const q=PQ.toLowerCase();return(!q||p.nama.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.keluhan.toLowerCase().includes(q))&&(!PS||p.status===PS)});PP=0;renderPT();
+}
+function fpQ(v){PQ=v;applyPF()}function fpS(v){PS=v;applyPF()}
+function renderPT(){
+  const st=PP*SZ,sl=PD.slice(st,st+SZ),tbody=document.getElementById('p-tbody');if(!tbody)return;
+  tbody.innerHTML=sl.length?sl.map(p=>`
+    <tr onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+      <td><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:50%;background:${p.bg};color:${p.fg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${p.ini}</div><div><div style="font-weight:600">${p.nama}</div><div style="font-size:11px;color:var(--muted)">${p.usia}th · ${p.jk==='L'?'Laki-laki':'Perempuan'}</div></div></div></td>
+      <td style="font-size:12px;color:var(--muted);font-family:monospace">${p.id}</td>
+      <td>${p.keluhan}</td>
+      <td style="font-size:12px;color:var(--muted)">${p.dokter}</td>
+      <td style="font-size:12px;color:var(--muted)">${p.kunjungan}</td>
+      <td><span class="pill ${PPC[p.status]||'p-tl'}">${p.status}</span></td>
+      <td style="text-align:center"><div style="display:flex;gap:4px;justify-content:center">
+        <button class="btn btn-sm" onclick="detailP('${p.id}')"><i class="ti ti-eye"></i></button>
+        <button class="btn btn-sm" onclick="openFormPasien('${p.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm" style="color:var(--red)" onclick="hapusP('${p.id}')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`).join(''):`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Tidak ada pasien ditemukan</td></tr>`;
+  const tot=PD.length,tp=Math.ceil(tot/SZ);
+  document.getElementById('p-info').textContent=`${Math.min(st+1,tot)}–${Math.min(st+SZ,tot)} dari ${tot} pasien`;
+  document.getElementById('p-pg').innerHTML=Array.from({length:tp},(_,i)=>`<button class="btn btn-sm" style="${i===PP?'background:var(--teal);color:#fff;border-color:var(--teal)':''}" onclick="PP=${i};renderPT()">${i+1}</button>`).join('');
+}
+function detailP(id){
+  const p=ALL_P.find(x=>x.id===id);
+  document.getElementById('pm-title').textContent='Detail Pasien';
+  document.getElementById('pm-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:var(--rs);margin-bottom:14px">
+      <div style="width:52px;height:52px;border-radius:50%;background:${p.bg};color:${p.fg};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">${p.ini}</div>
+      <div><div style="font-size:15px;font-weight:700">${p.nama}</div><div style="font-size:12px;color:var(--muted)">${p.id} · ${p.usia}th · ${p.jk==='L'?'Laki-laki':'Perempuan'}</div><div style="margin-top:5px"><span class="pill ${PPC[p.status]||'p-tl'}">${p.status}</span></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      ${[['Telepon',p.telp,''],['Gol. Darah',p.darah,''],['Alergi',p.alergi,p.alergi!=='-'?'color:var(--red)':''],['Dokter',p.dokter,'']].map(([l,v,s])=>`<div style="padding:10px;background:var(--bg);border-radius:var(--rs)"><div style="font-size:11px;color:var(--muted);margin-bottom:2px">${l}</div><div style="font-size:13px;font-weight:600;${s}">${v}</div></div>`).join('')}
+    </div>
+    <div style="margin-bottom:12px"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">KELUHAN SAAT INI</div><div style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px">${p.keluhan}</div></div>
+    <div><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">RIWAYAT PENYAKIT</div>${p.riwayat.map(r=>`<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center"><i class="ti ti-point-filled" style="color:var(--teal);font-size:10px"></i>${r}</div>`).join('')}</div>`;
+  document.getElementById('pm-ftr').innerHTML=`<button class="btn" onclick="closePM()">Tutup</button><button class="btn btn-p" onclick="closePM();openFormPasien('${p.id}')"><i class="ti ti-edit"></i> Edit Data</button>`;
+  document.getElementById('pm').classList.add('show');
+}
+function openFormPasien(id){
+  const p=id?ALL_P.find(x=>x.id===id):null;
+  document.getElementById('pm-title').textContent=p?'Edit Data Pasien':'Tambah Pasien Baru';
+  document.getElementById('pm-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="grid-column:1/-1" class="fmb"><div class="flabel">Nama lengkap</div><input type="text" id="f-nama" value="${p?p.nama:''}" placeholder="Nama lengkap..."></div>
+      <div class="fmb"><div class="flabel">Usia</div><input type="text" id="f-usia" value="${p?p.usia:''}" placeholder="35"></div>
+      <div class="fmb"><div class="flabel">Jenis kelamin</div><select id="f-jk"><option value="L"${p&&p.jk==='L'?' selected':''}>Laki-laki</option><option value="P"${p&&p.jk==='P'?' selected':''}>Perempuan</option></select></div>
+      <div class="fmb"><div class="flabel">No. telepon</div><input type="text" id="f-telp" value="${p?p.telp:''}" placeholder="08xx-xxxx-xxxx"></div>
+      <div class="fmb"><div class="flabel">Golongan darah</div><select id="f-darah">${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(d=>`<option${p&&p.darah===d?' selected':''}>${d}</option>`).join('')}</select></div>
+      <div style="grid-column:1/-1" class="fmb"><div class="flabel">Alergi (tulis - jika tidak ada)</div><input type="text" id="f-alrg" value="${p?p.alergi:''}" placeholder="-"></div>
+      <div style="grid-column:1/-1" class="fmb"><div class="flabel">Keluhan utama</div><input type="text" id="f-kel" value="${p?p.keluhan:''}" placeholder="Deskripsikan keluhan..."></div>
+      <div class="fmb"><div class="flabel">Spesialisasi</div><select id="f-sp">${['Umum','Kandungan','Jantung','Anak','Kulit','Gigi'].map(s=>`<option${p&&p.sp===s?' selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="fmb"><div class="flabel">Status</div><select id="f-st">${['Aktif','Dalam antrian','Selesai','Darurat'].map(s=>`<option${p&&p.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    </div>`;
+  document.getElementById('pm-ftr').innerHTML=`<button class="btn" onclick="closePM()">Batal</button><button class="btn btn-p" onclick="simpanP('${id||''}')"><i class="ti ti-check"></i> ${p?'Simpan Perubahan':'Tambah Pasien'}</button>`;
+  document.getElementById('pm').classList.add('show');
+}
+function simpanP(id){
+  const nama=document.getElementById('f-nama').value.trim();if(!nama){toast('Nama wajib diisi','error');return}
+  const ini=nama.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const cls=[['var(--tl)','var(--td)'],['var(--bl)','var(--bd)'],['var(--gl)','var(--gd)'],['var(--al)','var(--ad)']],c=cls[Math.floor(Math.random()*4)];
+  const vals={nama,ini,usia:document.getElementById('f-usia').value,jk:document.getElementById('f-jk').value,telp:document.getElementById('f-telp').value,keluhan:document.getElementById('f-kel').value,sp:document.getElementById('f-sp').value,status:document.getElementById('f-st').value,alergi:document.getElementById('f-alrg').value||'-',darah:document.getElementById('f-darah').value};
+  if(id){const i=ALL_P.findIndex(p=>p.id===id);if(i>-1)Object.assign(ALL_P[i],vals)}
+  else{const newId='P-'+String(Math.max(...ALL_P.map(p=>parseInt(p.id.split('-')[1])))+1).padStart(5,'0');ALL_P.push({id:newId,dokter:'-',kunjungan:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),riwayat:[],bg:c[0],fg:c[1],...vals})}
+  closePM();applyPF();renderPStats();toast(id?'Data pasien diperbarui ✓':'Pasien baru ditambahkan ✓','success');
+}
+function hapusP(id){if(!confirm('Hapus data pasien ini?'))return;const i=ALL_P.findIndex(p=>p.id===id);if(i>-1)ALL_P.splice(i,1);applyPF();renderPStats();toast('Pasien dihapus','info')}
+function closePM(){document.getElementById('pm').classList.remove('show')}
+
+/* ══════════════ UTILS ══════════════ */
+function tnow(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+
+/* ══════════════ INIT ══════════════ */
+renderNotifs();
+renderDocList=renderDocs;
+renderPStats();
+applyPF();
+initDashCharts();
+ci.d=1;
+
+// Auto toast
+setTimeout(()=>toast('3 pasien baru menunggu di antrian 🔔','info'),5000);
+setTimeout(()=>toast('Triage AI: Ahmad F. perlu perhatian segera!','error'),11000);
+setInterval(()=>{
+  const n={id:Date.now(),ico:'ti-bell',bg:'var(--al)',ic:'var(--amber)',msg:'Pengingat: Pasien antrian #005 menunggu 20 menit',time:'Baru saja',u:true};
+  NOTIFS.unshift(n);if(NOTIFS.length>8)NOTIFS.pop();unread++;renderNotifs();
+},30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KlinikOnline — Sistem Kesehatan Komunitas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NOTIF OVERLAY & PANEL -->
+<div class="notif-ov" id="nOv" onclick="closeNotif()"></div>
+<div class="notif-panel" id="nPanel">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:14px;font-weight:700">Notifikasi</span>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="font-size:12px;color:var(--teal);cursor:pointer" onclick="markAllRead()">Tandai dibaca</span>
+      <span class="mclose" onclick="closeNotif()"><i class="ti ti-x"></i></span>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto" id="nList"></div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-icon"><i class="ti ti-stethoscope"></i></div>
+    <div><div class="sb-name">KlinikOnline</div><div class="sb-sub">Kesehatan Komunitas</div></div>
+  </div>
+  <div class="nav">
+    <div class="nav-sec">Utama</div>
+    <div class="ni active" onclick="goPage(this,'dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="ni" onclick="goPage(this,'antrian')"><i class="ti ti-list-numbers"></i> Antrian <span class="nbadge" id="b-antrian">5</span></div>
+    <div class="ni" onclick="goPage(this,'konsultasi')"><i class="ti ti-messages"></i> Konsultasi <span class="nbadge">2</span></div>
+    <div class="ni" onclick="goPage(this,'pasien')"><i class="ti ti-users"></i> Data Pasien</div>
+    <div class="nav-sec" style="margin-top:6px">Medis</div>
+    <div class="ni" onclick="goPage(this,'triage')"><i class="ti ti-report-medical"></i> Triage AI</div>
+    <div class="ni" onclick="goPage(this,'rekam')"><i class="ti ti-file-medical"></i> Rekam Medis</div>
+    <div class="ni" onclick="goPage(this,'dokter')"><i class="ti ti-user-heart"></i> Dokter Online</div>
+    <div class="nav-sec" style="margin-top:6px">Lainnya</div>
+    <div class="ni" onclick="goPage(this,'laporan')"><i class="ti ti-chart-bar"></i> Laporan & Analitik</div>
+    <div class="ni" onclick="goPage(this,'forum')"><i class="ti ti-message-circle-2"></i> Forum Kesehatan</div>
+  </div>
+  <div class="sb-foot">
+    <div class="dm-row" onclick="toggleDark()">
+      <div class="tt" id="dmt"><div class="tth"></div></div>
+      <span style="font-size:12px;color:var(--muted)" id="dmlbl">Mode Gelap</span>
+      <i class="ti ti-moon" style="margin-left:auto;font-size:14px;color:var(--muted)" id="dmico"></i>
+    </div>
+    <div class="user-row">
+      <div class="av">DR</div>
+      <div><div style="font-size:13px;font-weight:600">dr. Rizky</div><div style="font-size:11px;color:var(--muted)">Dokter Umum</div></div>
+      <i class="ti ti-dots-vertical" style="margin-left:auto;color:var(--hint);font-size:15px"></i>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="pageTitle">Dashboard</span>
+    <div class="sbox"><i class="ti ti-search" style="color:var(--hint);font-size:15px"></i><input type="text" placeholder="Cari pasien, rekam medis..."></div>
+    <div class="iBtn" onclick="toggleNotif()"><i class="ti ti-bell"></i><div class="nbdg" id="nBadge">4</div></div>
+    <div class="exp-wrap">
+      <button class="btn" id="expBtn" onclick="toggleExp()"><i class="ti ti-download"></i> Export</button>
+      <div class="exp-menu" id="expMenu">
+        <div style="padding:5px 4px">
+          <div class="exp-item" onclick="exportCSV()"><i class="ti ti-file-spreadsheet" style="margin-right:8px;color:var(--green)"></i>Export CSV</div>
+          <div class="exp-item" onclick="exportPDF()"><i class="ti ti-file-type-pdf" style="margin-right:8px;color:var(--red)"></i>Export PDF</div>
+          <div class="exp-item" onclick="window.print()"><i class="ti ti-printer" style="margin-right:8px;color:var(--blue)"></i>Cetak</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-p" onclick="openFormPasien(null)"><i class="ti ti-plus"></i> Pasien Baru</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════════════ PAGE 1: DASHBOARD ════════════════ -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Antrian Hari Ini</span><div class="sc-ico" style="background:var(--tl)"><i class="ti ti-list-numbers" style="color:var(--teal)"></i></div></div><div class="sc-val">24</div><div class="sc-note t-up">↑ 12% dari kemarin</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Triage Darurat</span><div class="sc-ico" style="background:var(--rl)"><i class="ti ti-alert-triangle" style="color:var(--red)"></i></div></div><div class="sc-val" style="color:var(--red)">3</div><div class="sc-note t-dn">Perlu tindakan segera</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Dokter Online</span><div class="sc-ico" style="background:var(--gl)"><i class="ti ti-user-heart" style="color:var(--green)"></i></div></div><div class="sc-val" style="color:var(--green)">7</div><div class="sc-note">dari 12 terdaftar</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Konsultasi Selesai</span><div class="sc-ico" style="background:var(--bl)"><i class="ti ti-check" style="color:var(--blue)"></i></div></div><div class="sc-val">18</div><div class="sc-note t-tl">94% kepuasan</div></div>
+      </div>
+      <div class="gmain">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Kunjungan 7 Hari Terakhir</span>
+            <div class="ctabs">
+              <div class="ctab active" onclick="swDash(this,'bar')">Bar</div>
+              <div class="ctab" onclick="swDash(this,'line')">Line</div>
+            </div>
+          </div>
+          <div style="position:relative;height:190px"><canvas id="cK"></canvas></div>
+        </div>
+        <div class="cstack">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Sebaran Spesialisasi</span></div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="position:relative;height:110px;width:110px;flex-shrink:0"><canvas id="cS"></canvas></div>
+              <div id="cLeg" style="font-size:11px;display:flex;flex-direction:column;gap:5px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px">Jam Paling Sibuk</div>
+            <div style="position:relative;height:90px"><canvas id="cJ"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="gmain" style="margin-bottom:0">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Antrian Aktif</span><span class="card-link" onclick="goPageByName('antrian')">Lihat semua →</span></div>
+          <div class="qlist">
+            <div class="qi"><div class="qn" style="background:var(--tl);color:var(--td)">001</div><div class="qi-info"><div class="qi-name">Budi Santoso, 45th</div><div class="qi-dtl">Sakit kepala, demam tinggi</div></div><div style="text-align:right"><span class="pill p-tl">Sedang dilayani</span><div class="qi-time" style="margin-top:3px">08:12</div></div></div>
+            <div class="qi"><div class="qn" style="background:var(--bl);color:var(--bd)">002</div><div class="qi-info"><div class="qi-name">Siti Rahayu, 32th</div><div class="qi-dtl">Batuk pilek 3 hari</div></div><div style="text-align:right"><span class="pill p-bl">Menunggu</span><div class="qi-time" style="margin-top:3px">08:35</div></div></div>
+            <div class="qi" style="border-color:var(--red);background:var(--rl)"><div class="qn" style="background:var(--rl);color:var(--rd)">003</div><div class="qi-info"><div class="qi-name">Ahmad Fauzi, 67th</div><div class="qi-dtl">Nyeri dada, sesak nafas</div></div><div style="text-align:right"><span class="pill p-rd">DARURAT</span><div class="qi-time" style="margin-top:3px">08:41</div></div></div>
+            <div class="qi"><div class="qn" style="background:var(--bl);color:var(--bd)">004</div><div class="qi-info"><div class="qi-name">Dewi Kusuma, 28th</div><div class="qi-dtl">Kontrol kehamilan TM2</div></div><div style="text-align:right"><span class="pill p-bl">Menunggu</span><div class="qi-time" style="margin-top:3px">08:50</div></div></div>
+          </div>
+        </div>
+        <div class="cstack">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Alert Triage AI</span><span class="pill p-rd">3 Darurat</span></div>
+            <div style="display:flex;gap:10px;padding:10px 12px;background:var(--rl);border-radius:var(--rs);margin-bottom:8px"><i class="ti ti-alert-circle" style="color:var(--red);font-size:17px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:600;color:var(--rd)">Ahmad Fauzi — Gejala jantung</div><div style="font-size:11px;color:var(--rd)">Dirujuk IGD RSUD Sardjito</div></div></div>
+            <div style="display:flex;gap:10px;padding:10px 12px;background:var(--al);border-radius:var(--rs)"><i class="ti ti-alert-triangle" style="color:var(--amber);font-size:17px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:600;color:var(--ad)">Rina Wati — Alergi akut</div><div style="font-size:11px;color:var(--ad)">Observasi ketat diperlukan</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px">Aktivitas Terkini</div>
+            <div class="alist">
+              <div class="ai"><div class="adot" style="background:var(--teal)"></div><div><div class="atxt">Konsultasi #018 selesai — dr. Rizky</div><div class="atime">2 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--red)"></div><div><div class="atxt">Triage AI — Ahmad F. terdeteksi darurat</div><div class="atime">12 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--blue)"></div><div><div class="atxt">Rekam medis Dewi K. diperbarui</div><div class="atime">28 menit lalu</div></div></div>
+              <div class="ai"><div class="adot" style="background:var(--amber)"></div><div><div class="atxt">dr. Ayu bergabung sebagai dokter online</div><div class="atime">1 jam lalu</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 2: ANTRIAN ════════════════ -->
+    <div id="page-antrian" class="page">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--blue)" id="ka-tunggu">4</div><div style="font-size:11px;color:var(--muted)">Menunggu</div></div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="ka-layan">1</div><div style="font-size:11px;color:var(--muted)">Sedang Dilayani</div></div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--green)" id="ka-selesai">2</div><div style="font-size:11px;color:var(--muted)">Selesai</div></div>
+        </div>
+        <button class="btn btn-p" onclick="tambahAntrian()"><i class="ti ti-plus"></i> Tambah Antrian</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-drag-drop" style="font-size:15px"></i> Drag & drop kartu untuk ubah status antrian secara real-time</div>
+      <div class="kb-wrap" id="kb-board"></div>
+    </div>
+
+    <!-- ════════════════ PAGE 3: KONSULTASI ════════════════ -->
+    <div id="page-konsultasi" class="page">
+      <div class="konsul-wrap">
+        <div class="dp">
+          <div class="dp-hdr">
+            <div class="dp-title">Pilih Dokter Spesialis</div>
+            <div class="sc-filter">
+              <div class="schip active" onclick="fSpec(this,'semua')">Semua</div>
+              <div class="schip" onclick="fSpec(this,'umum')">Umum</div>
+              <div class="schip" onclick="fSpec(this,'anak')">Anak</div>
+              <div class="schip" onclick="fSpec(this,'kandungan')">Kandungan</div>
+              <div class="schip" onclick="fSpec(this,'jantung')">Jantung</div>
+              <div class="schip" onclick="fSpec(this,'kulit')">Kulit</div>
+            </div>
+          </div>
+          <div class="dsrch"><i class="ti ti-search" style="color:var(--hint);font-size:14px"></i><input type="text" placeholder="Cari dokter..." oninput="srchDoc(this.value)"></div>
+          <div class="dlist" id="doc-list"></div>
+        </div>
+        <div class="cp" id="chat-panel">
+          <div class="cempty" id="cempty">
+            <i class="ti ti-message-2-heart"></i>
+            <div style="font-size:15px;font-weight:700;color:var(--text)">Pilih dokter untuk konsultasi</div>
+            <div style="font-size:13px;text-align:center;max-width:280px">Konsultasi gratis dengan dokter spesialis. Semua percakapan bersifat <strong>rahasia</strong>.</div>
+          </div>
+          <div id="chat-active" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+            <div class="chdr">
+              <div class="dav" id="ch-av" style="width:36px;height:36px;font-size:12px"></div>
+              <div class="chdr-info"><div class="chdr-name" id="ch-name"></div><div class="chdr-status" id="ch-status"></div></div>
+              <div class="chdr-acts">
+                <div class="iBtn" onclick="openBook()" title="Booking jadwal"><i class="ti ti-calendar-plus"></i></div>
+                <div class="iBtn" onclick="simFile()" title="Lampiran"><i class="ti ti-paperclip"></i></div>
+                <div class="iBtn" title="Video call"><i class="ti ti-video"></i></div>
+              </div>
+            </div>
+            <div class="cmsgs" id="cmsgs"></div>
+            <div class="cinput">
+              <div class="qr-row" id="qr-row"></div>
+              <div class="cinput-row">
+                <div class="cbox">
+                  <textarea id="cinput" rows="1" placeholder="Ketik pesan..." onkeydown="hKey(event)" oninput="autoR(this)"></textarea>
+                  <div class="iico" onclick="simFile()"><i class="ti ti-paperclip"></i></div>
+                </div>
+                <button class="sbtn" onclick="sendMsg()"><i class="ti ti-send"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Booking Modal -->
+      <div class="overlay" id="bmodal">
+        <div class="mbox">
+          <div class="mhdr"><span class="mtitle">Booking Jadwal Konsultasi</span><span class="mclose" onclick="closeBook()"><i class="ti ti-x"></i></span></div>
+          <div class="mbody">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:var(--rs);margin-bottom:14px">
+              <div id="b-av" class="dav" style="width:44px;height:44px"></div>
+              <div><div style="font-size:14px;font-weight:700" id="b-name"></div><div style="font-size:12px;color:var(--muted)" id="b-spec"></div></div>
+            </div>
+            <div class="flabel" style="margin-bottom:6px">Pilih tanggal</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:13px" id="dpicker"></div>
+            <div class="flabel" style="margin-bottom:6px">Pilih jam</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:13px" id="tpicker"></div>
+            <div class="flabel" style="margin-bottom:4px">Catatan keluhan</div>
+            <textarea rows="2" placeholder="Deskripsikan keluhan..." style="resize:none"></textarea>
+          </div>
+          <div class="mftr">
+            <button class="btn" onclick="closeBook()">Batal</button>
+            <button class="btn btn-p" onclick="konfBook()"><i class="ti ti-check"></i> Konfirmasi Booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 4: DATA PASIEN ════════════════ -->
+    <div id="page-pasien" class="page">
+      <div class="stats-grid" id="ps-stats"></div>
+      <div class="toolbar">
+        <div class="sbox2"><i class="ti ti-search" style="color:var(--hint);font-size:14px"></i><input type="text" placeholder="Cari nama, no. pasien..." oninput="fpQ(this.value)"></div>
+        <select class="fsel" onchange="fpS(this.value)"><option value="">Semua Status</option><option>Aktif</option><option>Dalam antrian</option><option>Selesai</option><option>Darurat</option></select>
+        <button class="btn btn-p" onclick="openFormPasien(null)" style="margin-left:auto"><i class="ti ti-plus"></i> Tambah Pasien</button>
+      </div>
+      <div class="tcard">
+        <table>
+          <thead><tr><th>Pasien</th><th>No. Rekam</th><th>Keluhan</th><th>Dokter</th><th>Kunjungan</th><th>Status</th><th style="text-align:center">Aksi</th></tr></thead>
+          <tbody id="p-tbody"></tbody>
+        </table>
+        <div class="tbftr">
+          <span style="font-size:12px;color:var(--muted)" id="p-info"></span>
+          <div style="display:flex;gap:4px" id="p-pg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 5: TRIAGE AI ════════════════ -->
+    <div id="page-triage" class="page">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Form Analisis Gejala</span><span class="pill p-am">AI Aktif</span></div>
+          <div class="fmb"><div class="flabel">Nama pasien</div><input type="text" id="pt-name" placeholder="Masukkan nama..."></div>
+          <div class="frow fmb">
+            <div><div class="flabel">Usia</div><select id="pt-age"><option>0–12 tahun</option><option>13–17 tahun</option><option selected>18–59 tahun</option><option>60+ tahun</option></select></div>
+            <div><div class="flabel">Jenis kelamin</div><select><option>Laki-laki</option><option>Perempuan</option></select></div>
+          </div>
+          <div class="fmb"><div class="flabel">Gejala utama</div>
+            <select id="pt-symp"><option value="">— Pilih gejala utama —</option><option value="dada">Nyeri dada / sesak nafas</option><option value="kepala">Sakit kepala hebat</option><option value="demam">Demam tinggi (&gt;39°C)</option><option value="perut">Nyeri perut hebat</option><option value="ringan">Batuk / pilek ringan</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Gejala penyerta</div>
+            <select id="pt-extra"><option value="none">Tidak ada</option><option value="mual">Mual / muntah</option><option value="keringat">Keringat dingin</option><option value="pingsan">Pingsan / lemas ekstrem</option><option value="kesadaran">Gangguan kesadaran</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Riwayat penyakit</div>
+            <select id="pt-hist"><option value="none">Tidak ada</option><option value="jantung">Penyakit jantung</option><option value="dm">Diabetes</option><option value="hiper">Hipertensi</option></select>
+          </div>
+          <div class="fmb"><div class="flabel">Durasi gejala</div>
+            <select id="pt-dur"><option>Baru saja (&lt; 1 jam)</option><option>1–3 hari</option><option>Lebih dari 3 hari</option></select>
+          </div>
+          <div class="triage-box" id="triage-result"></div>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="runTriage()"><i class="ti ti-brain"></i> Analisis Triage AI</button>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Riwayat Triage Hari Ini</span></div>
+          <div class="qlist">
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Ahmad Fauzi, 67th</div><div class="qi-dtl">Nyeri dada → Rujuk IGD</div></div><span class="pill p-rd">Darurat</span></div>
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Rina Wati, 29th</div><div class="qi-dtl">Alergi akut → Observasi</div></div><span class="pill p-am">Sedang</span></div>
+            <div class="qi"><div style="width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0"></div><div class="qi-info"><div class="qi-name">Budi Santoso, 45th</div><div class="qi-dtl">Demam → Konsultasi</div></div><span class="pill p-tl">Ringan</span></div>
+          </div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="text-align:center;padding:12px;background:var(--rl);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--red)">3</div><div style="font-size:11px;color:var(--rd)">Darurat</div></div>
+            <div style="text-align:center;padding:12px;background:var(--al);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--amber)">8</div><div style="font-size:11px;color:var(--ad)">Sedang</div></div>
+            <div style="text-align:center;padding:12px;background:var(--gl);border-radius:var(--rs)"><div style="font-size:22px;font-weight:700;color:var(--green)">13</div><div style="font-size:11px;color:var(--gd)">Ringan</div></div>
+          </div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6"><strong style="color:var(--text)">Cara Kerja Triage AI:</strong><br>Sistem menganalisis kombinasi gejala, usia, riwayat penyakit, dan durasi untuk menentukan tingkat kegawatan dan memberikan rekomendasi tindakan yang tepat.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PAGE 6: LAPORAN ════════════════ -->
+    <div id="page-laporan" class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div><div style="font-size:16px;font-weight:700">Laporan & Analitik</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Periode: Mei 2026</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="exportCSV()"><i class="ti ti-file-spreadsheet" style="color:var(--green)"></i> Export CSV</button>
+          <button class="btn" onclick="exportPDF()"><i class="ti ti-file-type-pdf" style="color:var(--red)"></i> Export PDF</button>
+          <button class="btn" onclick="window.print()"><i class="ti ti-printer" style="color:var(--blue)"></i> Cetak</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:16px">
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Total Kunjungan</span><div class="sc-ico" style="background:var(--tl)"><i class="ti ti-users" style="color:var(--teal)"></i></div></div><div class="sc-val">342</div><div class="sc-note t-up">↑ 18% vs bulan lalu</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Pasien Baru</span><div class="sc-ico" style="background:var(--bl)"><i class="ti ti-user-plus" style="color:var(--blue)"></i></div></div><div class="sc-val">87</div><div class="sc-note t-up">↑ 9% vs bulan lalu</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Donasi Diterima</span><div class="sc-ico" style="background:var(--gl)"><i class="ti ti-cash" style="color:var(--green)"></i></div></div><div class="sc-val">Rp 4,2jt</div><div class="sc-note t-up">↑ 24%</div></div>
+        <div class="sc"><div class="sc-hdr"><span class="sc-lbl">Kepuasan Pasien</span><div class="sc-ico" style="background:var(--al)"><i class="ti ti-star" style="color:var(--amber)"></i></div></div><div class="sc-val">96%</div><div class="sc-note t-tl">★ 4.8 / 5.0</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Tren Kunjungan Bulanan</span>
+            <div class="ctabs">
+              <div class="ctab active" onclick="swLap(this,'bar')">Bar</div>
+              <div class="ctab" onclick="swLap(this,'line')">Line</div>
+              <div class="ctab" onclick="swLap(this,'area')">Area</div>
+            </div>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="cLap"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">10 Penyakit Terbanyak</span></div>
+          <div style="position:relative;height:210px"><canvas id="cPeny"></canvas></div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Top Dokter Bulan Ini</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px">LM</div><div style="flex:1;font-size:12px;font-weight:600">dr. Lestari M.</div><span style="font-size:12px;color:var(--teal);font-weight:700">68 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--bl);color:var(--bd)">RK</div><div style="flex:1;font-size:12px;font-weight:600">dr. Rizky K.</div><span style="font-size:12px;color:var(--teal);font-weight:700">54 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--gl);color:var(--gd)">AP</div><div style="flex:1;font-size:12px;font-weight:600">dr. Ayu P.</div><span style="font-size:12px;color:var(--teal);font-weight:700">43 pasien</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:10px;background:var(--al);color:var(--ad)">HW</div><div style="flex:1;font-size:12px;font-weight:600">dr. Hendra W.</div><span style="font-size:12px;color:var(--teal);font-weight:700">38 pasien</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Triage Outcome</div>
+          <div style="position:relative;height:130px"><canvas id="cTO"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Kepuasan per Layanan</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Chat Dokter</span><span style="font-weight:700;color:var(--teal)">97%</span></div><div class="progress-bar"><div class="progress-fill" style="width:97%;background:var(--teal)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Triage AI</span><span style="font-weight:700;color:var(--blue)">94%</span></div><div class="progress-bar"><div class="progress-fill" style="width:94%;background:var(--blue)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Antrian Online</span><span style="font-weight:700;color:var(--green)">91%</span></div><div class="progress-bar"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Forum Kesehatan</span><span style="font-weight:700;color:var(--amber)">88%</span></div><div class="progress-bar"><div class="progress-fill" style="width:88%;background:var(--amber)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ OTHER PAGES ════════════ -->
+    <div id="page-rekam" class="page">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Rekam Medis Pasien</span><button class="btn btn-p"><i class="ti ti-plus"></i> Tambah Rekam</button></div>
+        <div class="qlist">
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px">BS</div><div class="qi-info"><div class="qi-name">Budi Santoso — No. 00124</div><div class="qi-dtl">Hipertensi, Demam · Terakhir: 12 Mei 2026</div></div><span class="pill p-tl">Aktif</span></div>
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--bl);color:var(--bd)">SR</div><div class="qi-info"><div class="qi-name">Siti Rahayu — No. 00125</div><div class="qi-dtl">ISPA · Terakhir: 12 Mei 2026</div></div><span class="pill p-gn">Selesai</span></div>
+          <div class="qi" style="background:var(--rl)"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--rl);color:var(--rd)">AF</div><div class="qi-info"><div class="qi-name">Ahmad Fauzi — No. 00126</div><div class="qi-dtl">Jantung koroner · Dirujuk IGD</div></div><span class="pill p-rd">Darurat</span></div>
+          <div class="qi"><div class="av" style="width:34px;height:34px;font-size:11px;background:var(--gl);color:var(--gd)">DK</div><div class="qi-info"><div class="qi-name">Dewi Kusuma — No. 00127</div><div class="qi-dtl">Kehamilan TM2 · Kontrol rutin</div></div><span class="pill p-bl">Dalam antrian</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-dokter" class="page">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Dokter Online</span><span class="pill p-tl">7 aktif</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px">RK</div><div class="qi-info"><div class="qi-name">dr. Rizky Kurniawan</div><div class="qi-dtl">Dokter Umum · 8 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--bl);color:var(--bd)">AP</div><div class="qi-info"><div class="qi-name">dr. Ayu Pratiwi</div><div class="qi-dtl">Bidan · 5 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--cl);color:var(--coral)">BH</div><div class="qi-info"><div class="qi-name">dr. Bagas Hernawan</div><div class="qi-dtl">Penyakit Dalam · 3 pasien</div></div><span class="pill p-am">Sibuk</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--rs)"><div class="av" style="width:38px;height:38px;font-size:12px;background:var(--gl);color:var(--gd)">LM</div><div class="qi-info"><div class="qi-name">Bd. Lestari Maulida</div><div class="qi-dtl">Bidan · 6 pasien hari ini</div></div><span class="pill p-tl">Online</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Statistik Hari Ini</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Total konsultasi</span><span style="font-size:16px;font-weight:700">22</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Rata-rata durasi</span><span style="font-size:16px;font-weight:700">14 mnt</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Kepuasan pasien</span><span style="font-size:16px;font-weight:700;color:var(--teal)">94%</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:var(--rs)"><span style="font-size:13px;color:var(--muted)">Rujukan IGD</span><span style="font-size:16px;font-weight:700;color:var(--red)">2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-forum" class="page">
+      <div class="card" style="text-align:center;padding:60px 20px"><i class="ti ti-message-circle-2" style="font-size:48px;color:var(--hint)"></i><div style="font-size:16px;font-weight:700;margin:14px 0 8px">Forum Kesehatan</div><div style="font-size:13px;color:var(--muted);margin-bottom:18px">Diskusi kesehatan termoderasi oleh tenaga medis berpengalaman</div><button class="btn btn-p" style="margin:0 auto">Buka Forum</button></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- PASIEN MODAL -->
+<div class="overlay" id="pm">
+  <div class="mbox mbox-lg">
+    <div class="mhdr"><span class="mtitle" id="pm-title"></span><span class="mclose" onclick="closePM()"><i class="ti ti-x"></i></span></div>
+    <div class="mbody" id="pm-body"></div>
+    <div class="mftr" id="pm-ftr"></div>
+  </div>
+</div>
+
+<div class="tw" id="tw"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
